@@ -82,6 +82,8 @@ export const adminAPI = {
     apiClient.put('/admin/assign-counselor', { studentId, counselorId }).then(res => res.data),
   toggleStudentPremium: (data) => 
     apiClient.put('/admin/toggle-student-premium', data).then(res => res.data),
+  convertLeadToAccount: (leadId, password) =>
+    apiClient.post('/admin/convert-lead-to-account', { leadId, password }).then(res => res.data),
   updateCutoff: (data) => 
     apiClient.post('/admin/colleges/update-cutoff', data).then(res => res.data),
 
@@ -157,7 +159,9 @@ export const counselorAPI = {
   updateAssistedFiling: (payload) =>
     apiClient.post('/counselor/assisted-filing', payload).then(res => res.data),
   syncStudentChoices: (payload) =>
-    apiClient.post('/counselor/sync-student-choices', payload).then(res => res.data)
+    apiClient.post('/counselor/sync-student-choices', payload).then(res => res.data),
+  convertLeadToAccount: (leadId, password) =>
+    apiClient.post('/counselor/convert-lead-to-account', { leadId, password }).then(res => res.data)
 };
 
 export default apiClient;

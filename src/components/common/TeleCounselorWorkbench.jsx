@@ -29,7 +29,8 @@ import {
   Sliders,
   ExternalLink,
   Video,
-  Crown
+  Crown,
+  UserPlus
 } from 'lucide-react';
 import { 
   UNIVERSITIES, 
@@ -60,8 +61,9 @@ export default function TeleCounselorWorkbench({
     }
   }, [collegesData?.length, fetchColleges]);
 
-  // Active Lead / Student State
   const [selectedLeadId, setSelectedLeadId] = useState(initialStudent?.id || initialStudent?.studentId || 'new');
+  const [activeAccountCreatedModal, setActiveAccountCreatedModal] = useState(null);
+  const [isConvertingLead, setIsConvertingLead] = useState(false);
   
   // Interactive DNA Form State
   const [formData, setFormData] = useState({
@@ -474,6 +476,37 @@ Counselor Desk • Praveshak AI Platform`;
     window.open(url, '_blank');
   };
 
+  const handleConvertLeadToAccount = async () => {
+    if (!selectedLeadId || selectedLeadId === 'new') return;
+    try {
+      setIsConvertingLead(true);
+      const res = await counselorAPI.convertLeadToAccount(selectedLeadId);
+      if (res.success && res.user) {
+        if (onUpdateStudentOutcome) {
+          onUpdateStudentOutcome(selectedLeadId, 'Account Activated & Login Sent');
+        }
+        setFormData(prev => ({
+          ...prev,
+          dteApplicationId: res.user.dteApplicationId || prev.dteApplicationId
+        }));
+        setActiveAccountCreatedModal({
+          user: res.user,
+          whatsAppText: res.whatsAppText,
+          phone: res.user.phone,
+          name: res.user.name,
+          password: res.user.temporaryPassword || 'Student@123'
+        });
+      } else {
+        alert(res.message || 'Could not create student account.');
+      }
+    } catch (err) {
+      console.error('Error converting lead to account in workbench:', err);
+      alert(err.response?.data?.message || 'Failed to create student account.');
+    } finally {
+      setIsConvertingLead(false);
+    }
+  };
+
   // Save to Student Profile & Choice List in MongoDB
   const handleSaveToMongoDB = async () => {
     if (!selectedLeadId || selectedLeadId === 'new') {
@@ -588,6 +621,20 @@ Counselor Desk • Praveshak AI Platform`;
               <Video className="w-3.5 h-3.5" />
               <span>Launch Live Meet</span>
               <ExternalLink className="w-3 h-3 opacity-80" />
+            </button>
+          )}
+
+          {/* If lead is pure discovery lead without account, show 1-click Create Student Account */}
+          {activeStudentObj?.isLeadOnly && (
+            <button
+              type="button"
+              onClick={handleConvertLeadToAccount}
+              disabled={isConvertingLead}
+              className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all disabled:opacity-50"
+              title="Create Student Portal Account & WhatsApp Credentials"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{isConvertingLead ? 'Activating...' : '➕ Create Student Account'}</span>
             </button>
           )}
 
@@ -1419,6 +1466,83 @@ Counselor Desk • Praveshak AI Platform`;
           }}
           choiceList={choicesList}
         />
+      )}
+
+      {/* =========================================================================
+          MODAL 3: STUDENT ACCOUNT CREATED & CREDENTIALS SHARE MODAL
+         ========================================================================= */}
+      {activeAccountCreatedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-card w-full max-w-md rounded-3xl border border-emerald-500/40 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <div className="p-4 sm:p-5 bg-linear-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-sm sm:text-base">Student Account Created!</h3>
+                  <p className="text-[11px] opacity-90">{activeAccountCreatedModal.name} • Portal Access Activated</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveAccountCreatedModal(null)}
+                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <p className="text-muted-foreground leading-relaxed text-[11px]">
+                The student account is now active in MongoDB. Tell the student/parent they can log in at <strong>https://praveshak.in</strong> to review their 300 choices and complete plan enrollment directly on their dashboard.
+              </p>
+
+              {/* Login Credentials Box */}
+              <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-2 font-mono text-[11px]">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Portal URL:</span>
+                  <strong className="text-foreground">https://praveshak.in</strong>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Mobile / Login ID:</span>
+                  <strong className="text-primary font-extrabold">{activeAccountCreatedModal.phone}</strong>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Default Password:</span>
+                  <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold">{activeAccountCreatedModal.password}</strong>
+                </div>
+              </div>
+
+              {/* Actions: Send WhatsApp & Copy */}
+              <div className="flex flex-col gap-2.5 pt-1">
+                <a
+                  href={`https://wa.me/91${activeAccountCreatedModal.phone.replace(/\D/g, '')}?text=${encodeURIComponent(activeAccountCreatedModal.whatsAppText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all hover:shadow-glow"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Send Credentials on WhatsApp</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(activeAccountCreatedModal.whatsAppText);
+                    alert('✓ Credentials & login message copied to clipboard!');
+                  }}
+                  className="w-full py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy Login Message</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
       )}
 
     </div>

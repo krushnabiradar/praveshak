@@ -64,6 +64,8 @@ export default function CounselorPipelineTab({
   const [activeVipFilingStudent, setActiveVipFilingStudent] = useState(null);
   const [activeWhatsAppStudent, setActiveWhatsAppStudent] = useState(null);
   const [activeDocsAuditStudent, setActiveDocsAuditStudent] = useState(null);
+  const [activeAccountCreatedModal, setActiveAccountCreatedModal] = useState(null);
+  const [isConvertingLeadId, setIsConvertingLeadId] = useState(null);
   const [showAddLeadModal, setShowAddLeadModal] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
@@ -351,32 +353,36 @@ export default function CounselorPipelineTab({
     }
   };
 
-  // Create Walk-in Lead Submit
-  const handleCreateWalkInLead = async (e) => {
-    e.preventDefault();
-    setIsCreatingLead(true);
+  // Convert Lead to Student Account Handler
+  const handleConvertLeadToAccount = async (student) => {
     try {
-      const res = await counselorAPI.createLead(newLeadForm);
-      if (res.success && res.data) {
+      setIsConvertingLeadId(student.id);
+      const res = await counselorAPI.convertLeadToAccount(student.id);
+      if (res.success && res.user) {
         if (onUpdateStudentData) {
-          onUpdateStudentData(res.data.id, res.data);
+          onUpdateStudentData(student.id, {
+            ...student,
+            isLeadOnly: false,
+            planTier: 'Counselor-Assisted',
+            dteApplicationId: res.user.dteApplicationId,
+            studentId: res.user.id
+          });
         }
-        setShowAddLeadModal(false);
-        setNewLeadForm({
-          name: '',
-          phone: '',
-          email: '',
-          cetPercentile: 92.5,
-          category: 'OPEN',
-          targetRegion: 'Pune (SPPU)',
-          planTier: 'free_strategy_call',
-          notes: ''
+        setActiveAccountCreatedModal({
+          user: res.user,
+          whatsAppText: res.whatsAppText,
+          phone: res.user.phone,
+          name: res.user.name,
+          password: res.user.temporaryPassword || 'Student@123'
         });
+      } else {
+        alert(res.message || 'Could not create student account.');
       }
     } catch (err) {
-      console.error('Error creating walk-in lead:', err);
+      console.error('Error converting lead to account:', err);
+      alert(err.response?.data?.message || 'Failed to create student account.');
     } finally {
-      setIsCreatingLead(false);
+      setIsConvertingLeadId(null);
     }
   };
 
@@ -586,6 +592,28 @@ export default function CounselorPipelineTab({
                               <span>{student.homeUniversity}</span>
                             </p>
                           </div>
+
+                          {/* Lead to Student Account Activation Banner */}
+                          {student.isLeadOnly && (
+                            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+                              <div className="flex items-center justify-between text-[10px]">
+                                <span className="font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                                  <span>📌 Discovery Lead</span>
+                                </span>
+                                <span className="text-[9px] text-muted-foreground">No Account Yet</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleConvertLeadToAccount(student)}
+                                disabled={isConvertingLeadId === student.id}
+                                className="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all disabled:opacity-50"
+                                title="Create Student Account & Portal Login"
+                              >
+                                <UserPlus className="w-3.5 h-3.5" />
+                                <span>{isConvertingLeadId === student.id ? 'Creating Account...' : '➕ Create Student Account'}</span>
+                              </button>
+                            </div>
+                          )}
 
                           {/* Category Document Readiness Check Indicator */}
                           {isReserved && (
@@ -820,6 +848,19 @@ export default function CounselorPipelineTab({
                         {/* Actions */}
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            {student.isLeadOnly && (
+                              <button
+                                type="button"
+                                onClick={() => handleConvertLeadToAccount(student)}
+                                disabled={isConvertingLeadId === student.id}
+                                className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1 cursor-pointer shadow-2xs disabled:opacity-50"
+                                title="Create Student Account & Portal Access"
+                              >
+                                <UserPlus className="w-3.5 h-3.5" />
+                                <span>{isConvertingLeadId === student.id ? 'Creating...' : 'Create Account'}</span>
+                              </button>
+                            )}
+
                             {isVip && (
                               <button
                                 type="button"
@@ -1405,6 +1446,83 @@ export default function CounselorPipelineTab({
                 {isSavingFiling ? 'Updating...' : 'Save VIP Filing Status'}
               </button>
             </form>
+
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          MODAL 6: STUDENT ACCOUNT CREATED & CREDENTIALS SHARE MODAL
+         ========================================================================= */}
+      {activeAccountCreatedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-card w-full max-w-md rounded-3xl border border-emerald-500/40 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <div className="p-4 sm:p-5 bg-linear-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-sm sm:text-base">Student Account Created!</h3>
+                  <p className="text-[11px] opacity-90">{activeAccountCreatedModal.name} • Portal Access Activated</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveAccountCreatedModal(null)}
+                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <p className="text-muted-foreground leading-relaxed text-[11px]">
+                The student account is now active in MongoDB. The student can log in directly at <strong>https://praveshak.in</strong> to access their personalized 300-choice sequencer and complete payment on their dashboard.
+              </p>
+
+              {/* Login Credentials Box */}
+              <div className="p-3.5 rounded-2xl bg-muted/60 border border-border space-y-2 font-mono text-[11px]">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Portal URL:</span>
+                  <strong className="text-foreground">https://praveshak.in</strong>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Mobile / Login ID:</span>
+                  <strong className="text-primary font-extrabold">{activeAccountCreatedModal.phone}</strong>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Default Password:</span>
+                  <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold">{activeAccountCreatedModal.password}</strong>
+                </div>
+              </div>
+
+              {/* Actions: Send WhatsApp & Copy */}
+              <div className="flex flex-col gap-2.5 pt-1">
+                <a
+                  href={`https://wa.me/91${activeAccountCreatedModal.phone.replace(/\D/g, '')}?text=${encodeURIComponent(activeAccountCreatedModal.whatsAppText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all hover:shadow-glow"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Send Credentials on WhatsApp</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(activeAccountCreatedModal.whatsAppText);
+                    alert('✓ Credentials & login message copied to clipboard!');
+                  }}
+                  className="w-full py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy Login Message</span>
+                </button>
+              </div>
+            </div>
 
           </div>
         </div>

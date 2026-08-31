@@ -5,7 +5,8 @@ import {
   PhoneCall,
   MessageSquare,
   Save,
-  Printer
+  Printer,
+  Video
 } from 'lucide-react';
 import DteOptionFormPdfModal from '../dashboard/DteOptionFormPdfModal';
 import { counselorAPI } from '../../api/apiClient';
@@ -15,6 +16,8 @@ export default function StudentReviewView({ student, onBack, onUpdateStudent }) 
   const [isApproved, setIsApproved] = useState(student.reviewStatus === 'Choice List Approved' || student.reviewStatus === 'Certified Safe');
   const [isSaving, setIsSaving] = useState(false);
   const [proformaOpen, setProformaOpen] = useState(false);
+
+  const videoMeetUrl = `https://meet.google.com/pvr-${(student.dteApplicationId || 'cap26').toLowerCase().slice(-6)}-opt`;
 
   const handleSaveNotes = async () => {
     setIsSaving(true);
@@ -39,58 +42,59 @@ export default function StudentReviewView({ student, onBack, onUpdateStudent }) 
   };
 
   const handleApproveChoiceList = async () => {
-    setIsSaving(true);
+    setIsApproved(true);
     try {
-      setIsApproved(true);
       await counselorAPI.reviewChoiceList(student.choiceListId, {
         studentId: student.studentId || student.id,
-        counselorNotes,
+        counselorNotes: counselorNotes || 'Choice list verified against Category cutoffs and officially certified.',
         auditStatus: 'certified'
       });
       onUpdateStudent({
         ...student,
         reviewStatus: 'Certified Safe',
-        statusBadge: 'bg-success/15 text-success border-success/30',
-        notes: counselorNotes,
         counselorNotes
       });
-      alert(`Choice list for ${student.name} has been certified & approved in MongoDB! The student can now view their verified audit certificate and counselor recommendations.`);
+      alert('✓ Choice List officially certified and locked for student!');
     } catch (err) {
       console.error('Error certifying list:', err);
-    } finally {
-      setIsSaving(false);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in pb-12">
       
-      {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+      {/* Top Breadcrumb & Quick Actions Bar */}
+      <div className="bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="p-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground cursor-pointer"
+            className="p-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground transition-colors cursor-pointer"
+            title="Back to Review Queue"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
+
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-foreground">{student.name}</h2>
-              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-muted text-muted-foreground">
-                {student.id}
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-bold text-foreground">
+                {student.name}
+              </h2>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${student.statusBadge}`}>
+                {student.reviewStatus}
               </span>
-              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${student.statusBadge}`}>
-                {isApproved ? 'Choice List Approved' : student.reviewStatus}
+              <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[10px] font-mono">
+                {student.homeUniversity} Quota
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Score: <strong>{student.percentile}%</strong> • Category: <strong>{student.category}</strong> • Home Univ: <strong>{student.homeUniversity}</strong> • Tier: <strong>{student.planTier}</strong>
+              Percentile: <strong className="text-primary">{student.percentile}%</strong> • Category: <strong className="text-foreground">{student.category}</strong> • Target: <strong className="text-foreground">{student.targetBranch}</strong>
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setProformaOpen(true)}
             className="px-3.5 py-2.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
@@ -101,11 +105,12 @@ export default function StudentReviewView({ student, onBack, onUpdateStudent }) 
           </button>
 
           <button
-            onClick={() => alert(`Launching 1-on-1 Google Meet room with ${student.name}...`)}
-            className="px-4 py-2.5 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            onClick={() => window.open(videoMeetUrl, '_blank')}
+            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white border border-purple-500/30 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            title="Launch Google Meet 1-on-1 Session"
           >
             <Video className="w-4 h-4" />
-            <span>Launch Video Call ({student.callSlot})</span>
+            <span>Launch Video Call ({student.callSlot || 'Meet'})</span>
           </button>
 
           <button

@@ -609,3 +609,112 @@ export const updateDocReadiness = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
+
+export const convertLeadToStudentAccount = async (req, res) => {
+  try {
+    const { leadId, password = 'Student@123' } = req.body;
+    if (!leadId) {
+      return res.status(400).json({ success: false, message: 'leadId is required.' });
+    }
+
+    // 1. Find the booking lead
+    let booking = await CounselorBooking.findById(leadId);
+    let phone = booking ? booking.phone : req.body.phone;
+
+    if (!booking && !phone) {
+      return res.status(404).json({ success: false, message: 'Lead not found in database.' });
+    }
+
+    const cleanPhone = phone ? phone.trim() : '';
+
+    // 2. Check if a User already exists with this phone number
+    let user = await User.findOne({ phone: cleanPhone });
+    const studentName = booking?.studentName || req.body.studentName || 'Student Candidate';
+
+    if (!user) {
+      const cleanEmail = (booking?.email && !booking.email.includes('@student.praveshak.com'))
+        ? booking.email.trim().toLowerCase()
+        : (studentName.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(100 + Math.random() * 900) + '@student.praveshak.com');
+
+      user = new User({
+        name: studentName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        password: password,
+        role: 'student',
+        assignedCounselor: booking?.counselor || req.user?._id,
+        studentProfile: {
+          cetPercentile: booking?.cetPercentile || 90.0,
+          category: booking?.category || 'OPEN',
+          homeUniversity: booking?.targetRegion?.includes('Mumbai') ? 'MU' : 'SPPU',
+          dteApplicationId: 'EN2610' + Math.floor(1000 + Math.random() * 9000),
+          isPremium: false,
+          planTier: 'free',
+          amountPaid: 0
+        }
+      });
+      await user.save();
+    }
+
+    // 3. Link the booking lead to this student user
+    if (booking) {
+      booking.student = user._id;
+      if (!booking.counselor) booking.counselor = user.assignedCounselor || req.user?._id;
+      await booking.save();
+    }
+
+    // 4. Ensure ChoiceList exists
+    let choiceList = await ChoiceList.findOne({ student: user._id });
+    if (!choiceList) {
+      choiceList = new ChoiceList({
+        student: user._id,
+        choices: [],
+        auditStatus: 'draft',
+        counselorNotes: 'Account activated by admissions desk. Log in to start building your 300-choice preference list.'
+      });
+      await choiceList.save();
+    }
+
+    // 5. Pre-formatted WhatsApp Welcome & Login Link Message
+    const whatsAppText = `🎓 *PRAVESHAK STUDENT PORTAL ACCESS ACTIVATED*
+--------------------------------------------
+Hello *${user.name}*, your Praveshak student portal account is now active! You can log in right away to explore your personalized 300-choice sequencer and upgrade your counseling plan.
+
+🔑 *Your Student Login Credentials:*
+• Login Portal: https://praveshak.in
+• Registered Mobile: *${user.phone}*
+• Default Password: *${password}*
+
+💡 *Next Steps:*
+1. Click https://praveshak.in and tap 'Sign In'
+2. Enter your mobile: *${user.phone}* and password: *${password}*
+3. Review your Dream, Target, and Safety colleges.
+4. Upgrade to Counselor-Assisted (₹2,499) or VIP Mentorship (₹4,999) directly in your dashboard to lock your certified option form!
+
+Admissions Counselor Desk • Praveshak Maharashtra CAP Platform`;
+
+    return res.json({
+      success: true,
+      message: `Student account successfully created for ${user.name}!`,
+      user: {
+        id: String(user._id),
+        studentId: String(user._id),
+        name: user.name,
+        phone: user.phone,
+        email: user.email,
+        temporaryPassword: password,
+        dteApplicationId: user.studentProfile?.dteApplicationId,
+        percentile: user.studentProfile?.cetPercentile,
+        category: user.studentProfile?.category,
+        homeUniversity: user.studentProfile?.homeUniversity,
+        isPremium: false,
+        planTier: 'Counselor-Assisted'
+      },
+      whatsAppText,
+      booking
+    });
+  } catch (error) {
+    console.error('convertLeadToStudentAccount error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};

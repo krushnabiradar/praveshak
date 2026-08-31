@@ -134,7 +134,7 @@ export const verifyPayment = async (req, res) => {
 
     // 🎯 Signature matches! Mark user and booking as paid / upgraded
     const tier = planTier === 'mentorship' ? 'mentorship' : 'counselor_assisted';
-    const amountInRupees = tier === 'mentorship' ? 6999 : 2499;
+    const amountInRupees = tier === 'mentorship' ? 4999 : 2499;
 
     let updatedUser = null;
     const userId = req.user?._id || studentId;

@@ -17,6 +17,13 @@ export const useAuthStore = create((set, get) => ({
     set({ viewMode });
   },
 
+  setCurrentUser: (user) => {
+    set({
+      currentUser: user,
+      isAuthenticated: Boolean(user)
+    });
+  },
+
   restoreSession: async () => {
     set({ isCheckingAuth: true });
     try {

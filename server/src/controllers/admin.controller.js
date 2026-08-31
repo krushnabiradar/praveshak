@@ -465,7 +465,7 @@ export const toggleStudentPaymentStatus = async (req, res) => {
 
     const premiumStatus = isPremium !== undefined ? isPremium : true;
     const tier = planTier || (premiumStatus ? 'counselor_assisted' : 'free');
-    const amount = amountPaid !== undefined ? amountPaid : (tier === 'mentorship' ? 6999 : tier === 'counselor_assisted' ? 2499 : 0);
+    const amount = amountPaid !== undefined ? amountPaid : (tier === 'mentorship' ? 4999 : tier === 'counselor_assisted' ? 2499 : 0);
 
     student.studentProfile = {
       ...(student.studentProfile || {}),

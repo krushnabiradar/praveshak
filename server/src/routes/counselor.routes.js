@@ -9,7 +9,8 @@ import {
   updatePipelineStage,
   updateAssistedFilingStatus,
   createWalkInLead,
-  updateDocReadiness
+  updateDocReadiness,
+  convertLeadToStudentAccount
 } from '../controllers/counselor.controller.js';
 import { requireAuth, requireCounselor } from '../middleware/auth.js';
 
@@ -20,6 +21,7 @@ router.use(requireCounselor);
 
 router.get('/queue', getStudentQueue);
 router.post('/lead', createWalkInLead);
+router.post('/convert-lead-to-account', convertLeadToStudentAccount);
 router.post('/docs-audit', updateDocReadiness);
 router.post('/call-outcome', updateCallOutcome);
 router.post('/call-log', addCallLog);

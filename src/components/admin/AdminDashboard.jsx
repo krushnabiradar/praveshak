@@ -27,7 +27,8 @@ import {
   BadgeCheck,
   Phone,
   MessageSquare,
-  PhoneCall
+  PhoneCall,
+  Copy
 } from 'lucide-react';
 import { CATEGORIES } from '../../data/constants';
 import RegionalCuratorTab from './RegionalCuratorTab';
@@ -88,6 +89,8 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
   const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [uploadStatusText, setUploadStatusText] = useState('Uploading PDF file...');
   const [selectedLeadForDesk, setSelectedLeadForDesk] = useState(null);
+  const [activeAccountCreatedModal, setActiveAccountCreatedModal] = useState(null);
+  const [isConvertingLeadId, setIsConvertingLeadId] = useState(null);
   const customFileInputRef = useRef(null);
 
   // Stats State
@@ -222,6 +225,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
             status: s.assignedCounselor ? 'scheduled' : 'new_lead',
             planType: sp.planTier === 'mentorship' ? 'vip_mentorship' : sp.planTier === 'counselor_assisted' ? 'counselor_assisted' : 'free_lead',
             isPremium: Boolean(sp.isPremium),
+            isRegisteredStudent: true,
             planTier: sp.planTier || 'free',
             amountPaid: sp.amountPaid || 0,
             registeredOn: new Date(s.createdAt || Date.now()).toLocaleDateString()
@@ -255,6 +259,8 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
               status: b.status || 'scheduled',
               planType: b.planType || 'free_strategy_call',
               isPremium: Boolean(b.student?.studentProfile?.isPremium || b.amountPaid > 0),
+              isRegisteredStudent: Boolean(b.student),
+              isLeadOnly: !b.student,
               planTier: b.student?.studentProfile?.planTier || (b.amountPaid >= 4999 ? 'mentorship' : b.amountPaid >= 2499 ? 'counselor_assisted' : 'free'),
               amountPaid: b.amountPaid || b.student?.studentProfile?.amountPaid || 0,
               registeredOn: new Date(b.createdAt || Date.now()).toLocaleDateString()
@@ -307,6 +313,31 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
     } catch (e) {
       console.error('Toggle premium error:', e);
       alert(e.response?.data?.message || 'Could not update payment status.');
+    }
+  };
+
+  const handleConvertLeadToAccount = async (lead) => {
+    try {
+      const leadId = lead.id || lead.studentId;
+      setIsConvertingLeadId(leadId);
+      const res = await adminAPI.convertLeadToAccount(leadId);
+      if (res.success && res.user) {
+        setActiveAccountCreatedModal({
+          user: res.user,
+          whatsAppText: res.whatsAppText,
+          phone: res.user.phone,
+          name: res.user.name,
+          password: res.user.temporaryPassword || 'Student@123'
+        });
+        fetchAllAdminData();
+      } else {
+        alert(res.message || 'Could not create student account.');
+      }
+    } catch (err) {
+      console.error('Error converting lead to account in admin:', err);
+      alert(err.response?.data?.message || 'Failed to create student account.');
+    } finally {
+      setIsConvertingLeadId(null);
     }
   };
 
@@ -1588,19 +1619,33 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                                 {s.assignedCounselor}
                               </td>
 
-                              <td className="py-3 px-4 text-right space-x-1.5">
-                                {/* 1-Click WhatsApp */}
-                                {cleanPhone && (
-                                  <a
-                                    href={`https://wa.me/${waPhone}?text=${waText}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
-                                    title="WhatsApp Student"
-                                  >
-                                    <MessageSquare className="w-3.5 h-3.5" />
-                                  </a>
-                                )}
+                                <td className="py-3 px-4 text-right space-x-1.5 flex items-center justify-end gap-1.5 flex-wrap">
+                                  {/* If Pure Lead, show 1-click Create Student Account */}
+                                  {(!s.isRegisteredStudent || s.isLeadOnly) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleConvertLeadToAccount(s)}
+                                      disabled={isConvertingLeadId === (s.id || s.studentId)}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-2xs cursor-pointer transition-all disabled:opacity-50"
+                                      title="Create Student Account & Generate Login Credentials"
+                                    >
+                                      <UserPlus className="w-3.5 h-3.5" />
+                                      <span>{isConvertingLeadId === (s.id || s.studentId) ? 'Creating...' : '➕ Create Account'}</span>
+                                    </button>
+                                  )}
+
+                                  {/* 1-Click WhatsApp */}
+                                  {cleanPhone && (
+                                    <a
+                                      href={`https://wa.me/${waPhone}?text=${waText}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
+                                      title="WhatsApp Student"
+                                    >
+                                      <MessageSquare className="w-3.5 h-3.5" />
+                                    </a>
+                                  )}
 
                                 {/* 1-Click Phone Call */}
                                 {cleanPhone && (

@@ -45,6 +45,7 @@ export default function App() {
     isCheckingAuth, 
     viewMode, 
     setViewMode, 
+    setCurrentUser,
     restoreSession, 
     logout 
   } = useAuthStore();
@@ -78,12 +79,12 @@ export default function App() {
     const handlePopState = () => {
       const { view } = getUrlNavigationState();
       if (view) {
-        useAuthStore.setState({ viewMode: view });
+        setViewMode(view);
       }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [restoreSession, setProfileFromUser]);
+  }, [restoreSession, setProfileFromUser, setViewMode]);
 
   const [initialPredictorFilters, setInitialPredictorFilters] = useState({
     percentile: '97.85',
@@ -113,6 +114,7 @@ export default function App() {
   const handleSuccessLogin = ({ role, user }) => {
     handleCloseAuthModal();
     if (user) {
+      setCurrentUser(user);
       setProfileFromUser(user);
     }
     const targetView = role === 'admin' ? 'admin' : role === 'counselor' ? 'counselor' : 'dashboard';

@@ -24,6 +24,7 @@ import {
 } from '../controllers/admin.controller.js';
 import { pdfUpload } from '../middleware/upload.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import { convertLeadToStudentAccount } from '../controllers/counselor.controller.js';
 
 const router = express.Router();
 
@@ -34,6 +35,7 @@ router.get('/stats', getAdminStats);
 router.get('/counselors', getCounselors);
 router.post('/counselors/create', createCounselor);
 router.get('/students', getStudents);
+router.post('/convert-lead-to-account', convertLeadToStudentAccount);
 router.put('/assign-counselor', assignCounselor);
 router.put('/toggle-student-premium', toggleStudentPaymentStatus);
 router.post('/colleges/update-cutoff', updateCollegeCutoff);
