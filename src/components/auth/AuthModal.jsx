@@ -86,7 +86,8 @@ export default function AuthModal({
       if (data.success && data.user) {
         onSuccessLogin({
           role: data.user.role || 'student',
-          user: data.user
+          user: data.user,
+          token: data.token
         });
       } else {
         setErrorMessage(data.message || 'Invalid email/phone or password.');

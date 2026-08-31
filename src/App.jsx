@@ -111,9 +111,14 @@ export default function App() {
     setAuthModalState(prev => ({ ...prev, isOpen: false }));
   };
 
-  const handleSuccessLogin = ({ role, user }) => {
+  const handleSuccessLogin = ({ role, user, token }) => {
     handleCloseAuthModal();
     if (user) {
+      // Persist to localStorage for session restore on refresh
+      try {
+        localStorage.setItem('praveshak_user', JSON.stringify(user));
+        if (token) localStorage.setItem('praveshak_token', token);
+      } catch (e) {}
       setCurrentUser(user);
       setProfileFromUser(user);
     }
