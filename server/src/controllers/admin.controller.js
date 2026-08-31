@@ -4,6 +4,7 @@ import { ChoiceList } from '../models/ChoiceList.js';
 import { CounselorBooking } from '../models/CounselorBooking.js';
 import { PdfDocument } from '../models/PdfDocument.js';
 import { PdfParserService } from '../services/pdfParser.service.js';
+import { cloudinary } from '../config/cloudinary.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -201,12 +202,15 @@ export const uploadYearlyPdf = async (req, res) => {
     
     const targetYear = academicYear || year || '2025-26';
     const sizeInMb = (req.file.size / (1024 * 1024)).toFixed(2);
-    const fileUrl = `/uploads/${req.file.filename}`;
+
+    // Cloudinary stores the file and returns a CDN URL in req.file.path
+    const fileUrl = req.file.path || req.file.secure_url || `/uploads/${req.file.filename}`;
+    const cloudinaryPublicId = req.file.filename || req.file.public_id || '';
 
     let parseResult = null;
     try {
       parseResult = await PdfParserService.parseAndSyncPdf(
-        req.file.path, 
+        fileUrl,  // URL or local path - parser handles both
         targetYear, 
         pdfType, 
         roundKey, 
@@ -219,7 +223,7 @@ export const uploadYearlyPdf = async (req, res) => {
     const pdfDoc = await PdfDocument.findOneAndUpdate(
       { academicYear: targetYear, pdfType, roundKey },
       {
-        filename: req.file.filename,
+        filename: cloudinaryPublicId,
         originalName: req.file.originalname,
         academicYear: targetYear,
         examType,
@@ -229,7 +233,7 @@ export const uploadYearlyPdf = async (req, res) => {
         title: title || `Official AY ${targetYear} ${pdfType} (${examType.toUpperCase()}) PDF`,
         fileSize: `${sizeInMb} MB`,
         sizeBytes: req.file.size,
-        filePath: req.file.path,
+        filePath: fileUrl,  // Store CDN URL as the file path
         fileUrl,
         status: parseResult?.success ? 'parsed_and_live' : 'stored_and_indexed',
         parsedStats: {
@@ -267,9 +271,10 @@ export const previewPdfUpload = async (req, res) => {
       examType = 'mht_cet'
     } = req.body;
 
-    const fileUrl = `/uploads/${req.file.filename}`;
+    // Use Cloudinary CDN URL (req.file.path) for parsing
+    const fileUrl = req.file.path || req.file.secure_url || `/uploads/${req.file.filename}`;
     const previewData = await PdfParserService.previewPdf(
-      req.file.path,
+      fileUrl,
       academicYear,
       pdfType,
       roundKey,
@@ -280,9 +285,9 @@ export const previewPdfUpload = async (req, res) => {
     return res.json({
       success: true,
       file: {
-        filename: req.file.filename,
+        filename: req.file.filename || req.file.public_id,
         originalName: req.file.originalname,
-        filePath: req.file.path,
+        filePath: fileUrl,
         fileUrl,
         academicYear,
         pdfType,
@@ -305,8 +310,9 @@ export const previewStoredPdf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'PDF record not found.' });
     }
 
-    if (!doc.filePath || !fs.existsSync(doc.filePath)) {
-      return res.status(404).json({ success: false, message: 'PDF file is missing on server storage.' });
+    const isUrl = doc.filePath?.startsWith('http');
+    if (!doc.filePath || (!isUrl && !fs.existsSync(doc.filePath))) {
+      return res.status(404).json({ success: false, message: 'PDF file is missing on storage.' });
     }
 
     const previewData = await PdfParserService.previewPdf(
@@ -344,8 +350,9 @@ export const commitPdf = async (req, res) => {
   try {
     const { filePath, academicYear = '2025-26', pdfType = 'CAP1', roundKey = 'r1', examType = 'mht_cet', originalName, filename, title } = req.body;
 
-    if (!filePath || !fs.existsSync(filePath)) {
-      return res.status(400).json({ success: false, message: 'Invalid or missing file path to commit.' });
+    const isUrl = filePath?.startsWith('http');
+    if (!filePath || (!isUrl && !fs.existsSync(filePath))) {
+      return res.status(400).json({ success: false, message: 'Invalid or missing file path/URL to commit.' });
     }
 
     const parseResult = await PdfParserService.parseAndSyncPdf(
@@ -356,8 +363,8 @@ export const commitPdf = async (req, res) => {
       examType
     );
 
-    const sizeInMb = (fs.statSync(filePath).size / (1024 * 1024)).toFixed(2);
-    const fileUrl = `/uploads/${path.basename(filePath)}`;
+    const sizeInMb = isUrl ? 'Cloud' : (fs.statSync(filePath).size / (1024 * 1024)).toFixed(2);
+    const fileUrl = isUrl ? filePath : `/uploads/${path.basename(filePath)}`;
 
     const pdfDoc = await PdfDocument.findOneAndUpdate(
       { academicYear, pdfType, roundKey },
@@ -370,8 +377,8 @@ export const commitPdf = async (req, res) => {
         roundLabel: `CAP Round ${roundKey.replace(/\D/g, '') || '1'}`,
         pdfType,
         title: title || `Official AY ${academicYear} ${pdfType} (${examType.toUpperCase()}) PDF`,
-        fileSize: `${sizeInMb} MB`,
-        sizeBytes: fs.statSync(filePath).size,
+        fileSize: isUrl ? `${(parseResult?.totalPages || 0)} pgs` : `${sizeInMb} MB`,
+        sizeBytes: isUrl ? 0 : fs.statSync(filePath).size,
         filePath,
         fileUrl,
         status: 'parsed_and_live',
@@ -427,7 +434,14 @@ export const deleteStoredPdf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'PDF record not found.' });
     }
 
-    if (doc.filePath && fs.existsSync(doc.filePath)) {
+    // If stored on Cloudinary
+    if (doc.filename && doc.filePath?.includes('cloudinary.com')) {
+      try {
+        await cloudinary.uploader.destroy(doc.filename, { resource_type: 'raw' });
+      } catch (cErr) {
+        console.warn('Cloudinary delete notice:', cErr.message);
+      }
+    } else if (doc.filePath && fs.existsSync(doc.filePath)) {
       try {
         fs.unlinkSync(doc.filePath);
       } catch (err) {
@@ -439,7 +453,7 @@ export const deleteStoredPdf = async (req, res) => {
 
     return res.json({
       success: true,
-      message: `PDF Document ${doc.filename} deleted from server storage.`
+      message: `PDF Document ${doc.filename || doc.title} deleted from storage.`
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });

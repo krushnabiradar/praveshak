@@ -1,9 +1,30 @@
 import fs from 'fs';
+import https from 'https';
+import http from 'http';
 import { createRequire } from 'module';
 import { College } from '../models/College.js';
 
 const require = createRequire(import.meta.url);
 const { PDFParse } = require('pdf-parse');
+
+// Helper: fetch PDF buffer from a URL (Cloudinary CDN or any HTTPS URL)
+const fetchPdfBuffer = (url) => new Promise((resolve, reject) => {
+  const protocol = url.startsWith('https') ? https : http;
+  protocol.get(url, (res) => {
+    const chunks = [];
+    res.on('data', chunk => chunks.push(chunk));
+    res.on('end', () => resolve(Buffer.concat(chunks)));
+    res.on('error', reject);
+  }).on('error', reject);
+});
+
+// Helper: get PDF buffer from either a URL or a local file path
+const getPdfBuffer = async (filePathOrUrl) => {
+  if (filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://')) {
+    return await fetchPdfBuffer(filePathOrUrl);
+  }
+  return fs.readFileSync(filePathOrUrl);
+};
 
 // Suppress noisy non-fatal font-loader warnings from pdfjs in headless Node.js
 const originalConsoleWarn = console.warn;
@@ -186,12 +207,13 @@ function getRegionInfo(code, name = '') {
 
 export class PdfParserService {
 
-  static async parseAndSyncPdf(filePath, academicYear = '2025-26', pdfType = 'CAP1', customRoundKey = null, examType = null) {
+  static async parseAndSyncPdf(filePathOrUrl, academicYear = '2025-26', pdfType = 'CAP1', customRoundKey = null, examType = null) {
     try {
-      console.log(`[*] Starting PDF parsing [${pdfType}] Exam:${examType || 'mht_cet'} AY:${academicYear} → ${filePath}`);
-      if (!fs.existsSync(filePath)) throw new Error('PDF not found at: ' + filePath);
+      const isUrl = filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://');
+      console.log(`[*] Starting PDF parsing [${pdfType}] Exam:${examType || 'mht_cet'} AY:${academicYear} → ${isUrl ? 'Cloudinary URL' : filePathOrUrl}`);
+      if (!isUrl && !fs.existsSync(filePathOrUrl)) throw new Error('PDF not found at: ' + filePathOrUrl);
 
-      const dataBuffer = fs.readFileSync(filePath);
+      const dataBuffer = await getPdfBuffer(filePathOrUrl);
       const parser = new PDFParse(new Uint8Array(dataBuffer));
       const parsedData = await parser.getText();
       const text = parsedData.text || '';
@@ -777,12 +799,13 @@ export class PdfParserService {
    * Preview and inspect PDF extraction without committing to MongoDB.
    * Extracts total pages, sample institutes, choice codes, and accuracy metrics.
    */
-  static async previewPdf(filePath, academicYear = '2025-26', pdfType = 'CAP1', roundKey = 'r1', examType = 'mht_cet', maxPages = 20) {
-    if (!fs.existsSync(filePath)) {
-      throw new Error(`PDF file not found at path: ${filePath}`);
+  static async previewPdf(filePathOrUrl, academicYear = '2025-26', pdfType = 'CAP1', roundKey = 'r1', examType = 'mht_cet', maxPages = 20) {
+    const isUrl = filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://');
+    if (!isUrl && !fs.existsSync(filePathOrUrl)) {
+      throw new Error(`PDF file not found at path: ${filePathOrUrl}`);
     }
 
-    const dataBuffer = fs.readFileSync(filePath);
+    const dataBuffer = await getPdfBuffer(filePathOrUrl);
     const parser = new PDFParse(new Uint8Array(dataBuffer));
     const parsedData = await parser.getText();
     const text = parsedData.text || '';

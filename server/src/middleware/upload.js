@@ -1,29 +1,22 @@
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+import { cloudinary } from '../config/cloudinary.js';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Ensure uploads folder exists
-const uploadDir = path.resolve(__dirname, '../../uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Storage configuration
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
+// Cloudinary storage - PDFs are stored permanently in cloud
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: async (req, file) => {
     const pdfType = req.body.pdfType || 'CAP1';
     const year = req.body.academicYear || req.body.year || '2026';
     const cleanYear = String(year).replace(/[^a-zA-Z0-9_-]/g, '_');
-    const cleanOriginal = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const filename = `${cleanYear}_${pdfType}_${Date.now()}_${cleanOriginal}`;
-    cb(null, filename);
+    return {
+      folder: `praveshak/pdfs/${cleanYear}`,
+      resource_type: 'raw',  // required for PDFs
+      public_id: `${cleanYear}_${pdfType}_${Date.now()}`,
+      format: 'pdf',
+      use_filename: false,
+      overwrite: true
+    };
   }
 });
 
