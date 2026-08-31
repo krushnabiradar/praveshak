@@ -58,9 +58,10 @@ export const authAPI = {
   login: (identifier, password) => 
     apiClient.post('/auth/login', { identifier, password }).then(res => {
       if (res.data?.token) {
-        try {
-          localStorage.setItem('praveshak_token', res.data.token);
-        } catch (e) {}
+        try { localStorage.setItem('praveshak_token', res.data.token); } catch (e) {}
+      }
+      if (res.data?.user) {
+        try { localStorage.setItem('praveshak_user', JSON.stringify(res.data.user)); } catch (e) {}
       }
       return res.data;
     }),
@@ -68,6 +69,7 @@ export const authAPI = {
     apiClient.post('/auth/logout').then(res => {
       try {
         localStorage.removeItem('praveshak_token');
+        localStorage.removeItem('praveshak_user');
       } catch (e) {}
       return res.data;
     }),

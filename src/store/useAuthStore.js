@@ -26,6 +26,20 @@ export const useAuthStore = create((set, get) => ({
 
   restoreSession: async () => {
     set({ isCheckingAuth: true });
+
+    // Immediately hydrate from localStorage so UI doesn't flash the lock screen
+    try {
+      const cachedUser = localStorage.getItem('praveshak_user');
+      if (cachedUser) {
+        const user = JSON.parse(cachedUser);
+        const targetView = user.role === 'admin' ? 'admin' : user.role === 'counselor' ? 'counselor' : 'dashboard';
+        const currentView = getUrlNavigationState().view;
+        const resolvedView = (currentView && currentView !== 'landing') ? currentView : targetView;
+        useStudentProfileStore.getState().setProfileFromUser(user);
+        set({ currentUser: user, isAuthenticated: true, viewMode: resolvedView });
+      }
+    } catch (e) {}
+
     try {
       const res = await authAPI.getMe();
       if (res.success && res.user) {
@@ -43,6 +57,12 @@ export const useAuthStore = create((set, get) => ({
         // Sync student profile store directly from DB response
         useStudentProfileStore.getState().setProfileFromUser(user);
 
+        // Keep localStorage in sync with fresh server data
+        try { localStorage.setItem('praveshak_user', JSON.stringify(user)); } catch (e) {}
+        if (res.token) {
+          try { localStorage.setItem('praveshak_token', res.token); } catch (e) {}
+        }
+
         updateUrlNavigation(targetView, currentUrlState.tab);
         set({
           currentUser: user,
@@ -52,6 +72,12 @@ export const useAuthStore = create((set, get) => ({
         });
         return user;
       } else {
+        // Only log out if no localStorage token (explicit unauthenticated state)
+        const hasLocalToken = (() => { try { return !!localStorage.getItem('praveshak_token'); } catch(e) { return false; } })();
+        if (hasLocalToken) {
+          // Server said not authenticated but we have a token - clear it
+          try { localStorage.removeItem('praveshak_token'); } catch(e) {}
+        }
         const currentUrlState = getUrlNavigationState();
         const fallbackView = currentUrlState.view === 'predictor' ? 'predictor' : 'landing';
         updateUrlNavigation(fallbackView);
@@ -65,7 +91,17 @@ export const useAuthStore = create((set, get) => ({
         return null;
       }
     } catch (error) {
+      // Network error (e.g. Render free tier cold start) - don't log user out if token exists
+      const hasLocalToken = (() => { try { return !!localStorage.getItem('praveshak_token'); } catch(e) { return false; } })();
       const currentUrlState = getUrlNavigationState();
+      
+      if (hasLocalToken && currentUrlState.view && currentUrlState.view !== 'landing') {
+        // Keep user on current view - server may be waking up
+        console.warn('[Auth] getMe failed but token exists, keeping session view:', currentUrlState.view);
+        set({ isCheckingAuth: false });
+        return null;
+      }
+
       const fallbackView = currentUrlState.view === 'predictor' ? 'predictor' : 'landing';
       updateUrlNavigation(fallbackView);
       useStudentProfileStore.getState().resetProfile();
@@ -105,6 +141,10 @@ export const useAuthStore = create((set, get) => ({
     } catch (e) {
       console.error('Logout error:', e);
     }
+    try {
+      localStorage.removeItem('praveshak_token');
+      localStorage.removeItem('praveshak_user');
+    } catch (e) {}
     useStudentProfileStore.getState().resetProfile();
     updateUrlNavigation('landing');
     set({
