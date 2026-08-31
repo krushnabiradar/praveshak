@@ -1,9 +1,12 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { authAPI } from '../api/apiClient';
 import { getUrlNavigationState, updateUrlNavigation } from '../utils/urlRouter';
 import { useStudentProfileStore } from './useStudentProfileStore';
 
-export const useAuthStore = create((set, get) => ({
+export const useAuthStore = create(
+  persist(
+    (set, get) => ({
   currentUser: null,
   isAuthenticated: false,
   isCheckingAuth: true,
@@ -27,18 +30,16 @@ export const useAuthStore = create((set, get) => ({
   restoreSession: async () => {
     set({ isCheckingAuth: true });
 
-    // Immediately hydrate from localStorage so UI doesn't flash the lock screen
-    try {
-      const cachedUser = localStorage.getItem('praveshak_user');
-      if (cachedUser) {
-        const user = JSON.parse(cachedUser);
-        const targetView = user.role === 'admin' ? 'admin' : user.role === 'counselor' ? 'counselor' : 'dashboard';
-        const currentView = getUrlNavigationState().view;
-        const resolvedView = (currentView && currentView !== 'landing') ? currentView : targetView;
-        useStudentProfileStore.getState().setProfileFromUser(user);
-        set({ currentUser: user, isAuthenticated: true, viewMode: resolvedView });
-      }
-    } catch (e) {}
+    // Zustand persist already restored currentUser from localStorage automatically.
+    // Use it immediately to set the correct view so there's no lock screen flash.
+    const persistedUser = get().currentUser;
+    if (persistedUser) {
+      const targetView = persistedUser.role === 'admin' ? 'admin' : persistedUser.role === 'counselor' ? 'counselor' : 'dashboard';
+      const currentView = getUrlNavigationState().view;
+      const resolvedView = (currentView && currentView !== 'landing') ? currentView : targetView;
+      useStudentProfileStore.getState().setProfileFromUser(persistedUser);
+      set({ viewMode: resolvedView });
+    }
 
     try {
       const res = await authAPI.getMe();
@@ -154,5 +155,13 @@ export const useAuthStore = create((set, get) => ({
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-}));
+  }),
+  {
+    name: 'praveshak_auth_v1',
+    partialize: (state) => ({
+      currentUser: state.currentUser,
+      isAuthenticated: state.isAuthenticated
+    })
+  }
+));
 
