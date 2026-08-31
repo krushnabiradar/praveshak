@@ -46,6 +46,7 @@ export const register = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Account created successfully.',
+      token,
       user: {
         id: user._id,
         name: user.name,
@@ -101,6 +102,7 @@ export const login = async (req, res) => {
     return res.json({
       success: true,
       message: `Welcome back, ${user.name}!`,
+      token,
       user: {
         id: user._id,
         name: user.name,

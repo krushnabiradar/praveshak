@@ -24,18 +24,53 @@ export const apiClient = axios.create({
   }
 });
 
+// Request interceptor: attach Bearer token if stored in localStorage
+apiClient.interceptors.request.use(
+  (config) => {
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('praveshak_token') : null;
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch (e) {
+      // Ignore localStorage access restrictions
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 // Response interceptor: handles response errors cleanly
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => {
+    if (error.response?.status === 401) {
+      try {
+        localStorage.removeItem('praveshak_token');
+      } catch (e) {}
+    }
+    return Promise.reject(error);
+  }
 );
 
 // Modular API Services
 export const authAPI = {
   login: (identifier, password) => 
-    apiClient.post('/auth/login', { identifier, password }).then(res => res.data),
+    apiClient.post('/auth/login', { identifier, password }).then(res => {
+      if (res.data?.token) {
+        try {
+          localStorage.setItem('praveshak_token', res.data.token);
+        } catch (e) {}
+      }
+      return res.data;
+    }),
   logout: () => 
-    apiClient.post('/auth/logout').then(res => res.data),
+    apiClient.post('/auth/logout').then(res => {
+      try {
+        localStorage.removeItem('praveshak_token');
+      } catch (e) {}
+      return res.data;
+    }),
   getMe: () => 
     apiClient.get('/auth/me').then(res => res.data),
   updateProfile: (profileData) =>
