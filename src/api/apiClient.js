@@ -2,7 +2,9 @@ import axios from 'axios';
 
 const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
+    const url = import.meta.env.VITE_API_URL.replace(/\/+$/, ''); // strip trailing slashes
+    // Ensure it ends with /api
+    return url.endsWith('/api') ? url : `${url}/api`;
   }
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
