@@ -1,0 +1,307 @@
+import { isDistrictMatch } from './dynamicFilters.js';
+import { blendCutoff, blendRank } from './blendEngine.js';
+
+export function normalizeCategory(cat) {
+  if (!cat) return 'OPEN';
+  const c = String(cat).trim().toUpperCase();
+  if (c.startsWith('OBC')) return 'OBC';
+  if (c.startsWith('SC')) return 'SC';
+  if (c.startsWith('ST')) return 'ST';
+  if (c.startsWith('SEBC')) return 'SEBC';
+  if (c.startsWith('SBC') || c.includes('SPECIAL BC') || c.includes('SPECIALBC')) return 'SBC';
+  if (c.startsWith('EWS')) return 'EWS';
+  if (c.startsWith('TFWS')) return 'TFWS';
+  if (c.includes('VJ') || c.includes('DT')) return 'VJ_DT';
+  if (c.startsWith('NT1') || c.includes('NT-1') || c.includes('NTB')) return 'NT1';
+  if (c.startsWith('NT2') || c.includes('NT-2') || c.includes('NTC')) return 'NT2';
+  if (c.startsWith('NT3') || c.includes('NT-3') || c.includes('NTD')) return 'NT3';
+  if (c.startsWith('PWD')) return 'PWD';
+  if (c.startsWith('DEF')) return 'DEF';
+  if (c.startsWith('ORPHAN')) return 'ORPHAN';
+  return 'OPEN';
+}
+
+export function resolveHOSSuffix(studentHU, collegeHU, isAutonomous) {
+  if (isAutonomous) return 'S';
+  if (!studentHU || String(studentHU).toLowerCase() === 'all') return 'S';
+  const s = String(studentHU).toUpperCase().trim();
+  const c = String(collegeHU || '').toUpperCase().trim();
+  if (s === c) return 'H';
+  if (s === 'SPPU' && (c === 'SPPU' || c === 'KBCNMU')) return 'H';
+  return 'O';
+}
+
+export function buildCategoryKey(normCat, isLadies, isTFWS, suffix) {
+  if (isTFWS) return 'TFWS';
+  if (['PWD', 'DEF', 'EWS', 'ORPHAN', 'MI'].includes(normCat)) return normCat;
+  const base = isLadies ? `${normCat}_L` : normCat;
+  return suffix ? `${base}_${suffix}` : base;
+}
+
+/**
+ * Matching engine for Maharashtra MHT-CET DTE CAP Engineering Admissions.
+ * Evaluates a student's percentile against official cutoff matrices.
+ * Supports multi-year cutoff blending, H/O/S seat-type dimension separation,
+ * TFWS dual-eligibility, and PWD/DEF horizontal quotas.
+ */
+export function calculateEligibility({
+  percentile = 90.0,
+  category = 'OPEN',
+  gender = 'General',
+  university = 'all',
+  region = 'all',
+  districtFilter = 'all',
+  homeUniversity = 'all',
+  isTFWS = false,
+  isDEF = false,
+  isPWD = false,
+  branchFilter = 'all',
+  targetRound = 'r1',
+  examType = 'mht_cet', // 'mht_cet' | 'jee_main' | 'diploma'
+  collegesSource = []
+}) {
+  const numPercentile = parseFloat(percentile) || 0;
+  const normCat = normalizeCategory(category);
+  const isLadies = String(gender).toLowerCase() === 'ladies' || String(gender).toLowerCase() === 'female';
+  const results = [];
+  const list = Array.isArray(collegesSource) ? collegesSource : [];
+
+  const targetUni = (university && String(university).toLowerCase() !== 'all') ? university : region;
+
+  const isUniversityMatch = (cHomeUni = '', cRegion = '', cCity = '') => {
+    if (!targetUni || String(targetUni).toLowerCase() === 'all') return true;
+    const target = targetUni.toUpperCase().trim();
+    if (target === 'ALL') return true;
+    const uniUpper = (cHomeUni || '').toUpperCase().trim();
+    const regUpper = (cRegion || '').toUpperCase().trim();
+    const cityUpper = (cCity || '').toUpperCase().trim();
+
+    if (target === 'SPPU' || target === 'PUNE') return uniUpper === 'SPPU' || cityUpper.includes('PUNE') || cityUpper.includes('NASHIK') || cityUpper.includes('AHMEDNAGAR') || regUpper.includes('PUNE');
+    if (target === 'MU' || target === 'MUMBAI') return uniUpper === 'MU' || uniUpper === 'BATU' || cityUpper.includes('MUMBAI') || cityUpper.includes('THANE') || cityUpper.includes('NAVI MUMBAI') || cityUpper.includes('RAIGAD') || cityUpper.includes('PALGHAR') || regUpper.includes('MUMBAI');
+    if (target === 'BATU') return uniUpper === 'BATU' || regUpper.includes('BATU');
+    if (target === 'DBAMU' || target === 'AURANGABAD') return uniUpper === 'DBAMU' || uniUpper.includes('BAMU') || cityUpper.includes('SAMBHAJINAGAR') || cityUpper.includes('JALNA') || cityUpper.includes('BEED') || cityUpper.includes('DHARASHIV') || regUpper.includes('AURANGABAD');
+    if (target === 'RTMNU' || target === 'NAGPUR') return uniUpper === 'RTMNU' || uniUpper === 'GUG' || cityUpper.includes('NAGPUR') || cityUpper.includes('WARDHA') || cityUpper.includes('BHANDARA') || cityUpper.includes('GONDIA') || regUpper.includes('NAGPUR');
+    if (target === 'SUK' || target === 'KOLHAPUR') return uniUpper === 'SUK' || cityUpper.includes('KOLHAPUR') || cityUpper.includes('SANGLI') || cityUpper.includes('SATARA') || regUpper.includes('KOLHAPUR');
+    if (target === 'SGBAU' || target === 'AMRAVATI') return uniUpper === 'SGBAU' || cityUpper.includes('AMRAVATI') || cityUpper.includes('AKOLA') || cityUpper.includes('BULDHANA') || cityUpper.includes('YAVATMAL') || cityUpper.includes('WASHIM') || regUpper.includes('AMRAVATI');
+    if (target === 'KBCNMU' || target === 'NASHIK') return uniUpper === 'KBCNMU' || uniUpper.includes('NMU') || cityUpper.includes('JALGAON') || cityUpper.includes('DHULE') || cityUpper.includes('NANDURBAR') || regUpper.includes('NASHIK');
+    if (target === 'SRTMUN') return uniUpper === 'SRTMUN' || cityUpper.includes('NANDED') || cityUpper.includes('LATUR') || cityUpper.includes('PARBHANI') || cityUpper.includes('HINGOLI');
+    if (target === 'PAHSU' || target === 'SOLAPUR') return uniUpper === 'PAHSU' || cityUpper.includes('SOLAPUR') || regUpper.includes('SOLAPUR');
+    if (target === 'GUG') return uniUpper === 'GUG' || cityUpper.includes('CHANDRAPUR') || cityUpper.includes('GADCHIROLI');
+
+    return uniUpper.includes(target) || regUpper.includes(target) || cityUpper.includes(target);
+  };
+
+  list.forEach(college => {
+    if (!isUniversityMatch(college.homeUniversity, college.region, college.city)) {
+      return;
+    }
+
+    if (districtFilter && districtFilter !== 'all' && districtFilter !== 'ALL') {
+      if (!isDistrictMatch(college, [districtFilter])) {
+        return;
+      }
+    }
+
+    const isAutonomous = (college.type || '').toLowerCase().includes('autonomous') || 
+                           (college.name || '').toLowerCase().includes('autonomous') ||
+                           (college.name || '').toLowerCase().includes('coep') ||
+                           (college.name || '').toLowerCase().includes('vjti') ||
+                           (college.name || '').toLowerCase().includes('pict');
+
+    (college.branches || []).forEach(branch => {
+      if (branchFilter && branchFilter !== 'all' && branchFilter !== 'ALL') {
+        const bName = (branch.name || '').toLowerCase();
+        const f = String(branchFilter).toLowerCase();
+
+        if (f === 'computer_all' || f === 'cs' || f === 'computer_engg' || f === 'cse') {
+          if (!bName.includes('computer') && !bName.includes('cse') && !bName.includes('software') && !bName.includes('it') && !bName.includes('information tech') && !bName.includes('cyber') && !bName.includes('csbs')) return;
+        } else if (f === 'aids_all' || f === 'aids' || f === 'aiml' || f === 'data_science') {
+          if (!bName.includes('data science') && !bName.includes('machine learning') && !bName.includes('artificial intelligence') && !bName.includes('ai &') && !bName.includes('ai and') && !bName.includes('ai-') && !bName.includes('aiml') && !bName.includes('aids') && !bName.includes('iot')) return;
+        } else if (f === 'entc_all' || f === 'entc' || f === 'electronics_cs') {
+          if (!bName.includes('telecommunication') && !bName.includes('entc') && !bName.includes('e&tc') && !bName.includes('electronics') && !bName.includes('vlsi') && !bName.includes('communication')) return;
+        } else if (f === 'electrical_all' || f === 'electrical') {
+          if (!bName.includes('electrical') && !bName.includes('power')) return;
+        } else if (f === 'mech_all' || f === 'mech' || f === 'robotics') {
+          if (!bName.includes('mechanical') && !bName.includes('robotics') && !bName.includes('automobile') && !bName.includes('automation') && !bName.includes('production') && !bName.includes('mechatronics')) return;
+        } else if (f === 'civil_all' || f === 'civil') {
+          if (!bName.includes('civil') && !bName.includes('structural') && !bName.includes('construction') && !bName.includes('environmental')) return;
+        } else if (f === 'chemical_all' || f === 'chemical') {
+          if (!bName.includes('chemical') && !bName.includes('petro') && !bName.includes('polymer') && !bName.includes('oil') && !bName.includes('plastic') && !bName.includes('food')) return;
+        } else if (f === 'biotech_all' || f === 'biotech') {
+          if (!bName.includes('biotech') && !bName.includes('biomedical') && !bName.includes('pharmaceutical')) return;
+        } else if (f === 'it') {
+          if (!bName.includes('information technology') && !bName.includes(' info tech') && !bName.includes(' it')) return;
+        } else {
+          if (!bName.includes(f)) return;
+        }
+      }
+
+      const suffix = resolveHOSSuffix(homeUniversity, college.homeUniversity, isAutonomous);
+
+      // Determine evaluation passes (supports Dual-Eligibility for TFWS, PWD, DEF)
+      const passes = [];
+
+      if (examType === 'jee_main') {
+        passes.push({ testedKey: 'AI', isTFWSMode: false, seatType: 'AI', quotaLabel: 'All India (AI 15% JEE Quota)' });
+      } else if (examType === 'diploma') {
+        passes.push({ testedKey: 'DIPLOMA', isTFWSMode: false, seatType: 'DIP', quotaLabel: 'Diploma Vacancy Quota' });
+      } else {
+        // Standard category pass
+        let quotaLabel = 'State Level (SL)';
+        if (normCat === 'EWS') {
+          quotaLabel = 'EWS 10% Quota';
+        } else if (!isAutonomous && homeUniversity !== 'all' && college.homeUniversity) {
+          quotaLabel = suffix === 'H' ? 'Home University (HU 70% Quota)' : 'Other than Home University (OHU 30% Quota)';
+        }
+        const standardKey = buildCategoryKey(normCat, isLadies, false, suffix);
+        passes.push({ testedKey: standardKey, isTFWSMode: false, seatType: suffix, quotaLabel });
+
+        // TFWS pass (if eligible and branch has TFWS seats)
+        if (isTFWS) {
+          passes.push({ testedKey: 'TFWS', isTFWSMode: true, seatType: 'TFWS', quotaLabel: 'TFWS 5% Supernumerary Quota' });
+        }
+
+        // PWD pass (if student has PWD quota)
+        if (isPWD) {
+          passes.push({ testedKey: 'PWD', isTFWSMode: false, seatType: 'PWD', quotaLabel: 'PWD (5% Horizontal Quota)' });
+        }
+
+        // DEF pass (if student has DEF quota)
+        if (isDEF) {
+          passes.push({ testedKey: 'DEF', isTFWSMode: false, seatType: 'DEF', quotaLabel: 'Defence Horizontal Quota' });
+        }
+      }
+
+      passes.forEach(({ testedKey, isTFWSMode, seatType, quotaLabel }) => {
+        // Multi-year blend lookup with fallback to flat cutoffs
+        const blended = blendCutoff(branch.historicalCutoffs, testedKey, targetRound)
+                     || blendCutoff(branch.historicalCutoffs, normCat, targetRound)
+                     || (normCat !== 'OPEN' ? blendCutoff(branch.historicalCutoffs, 'OPEN', targetRound) : null);
+
+        // Flat fallback if historicalCutoffs empty
+        const fallbackObj = branch.cutoffs?.[testedKey] || branch.cutoffs?.[normCat] || branch.cutoffs?.['OPEN'] || {};
+
+        const getRoundCutoff = (rnd) => {
+          if (blended?.yearlyBreakdown) {
+            const rBlend = blendCutoff(branch.historicalCutoffs, testedKey, rnd);
+            if (rBlend?.blendedCutoff !== undefined) return rBlend.blendedCutoff;
+          }
+          return typeof fallbackObj[rnd] === 'number' ? fallbackObj[rnd] : '-';
+        };
+
+        const r1Cutoff = getRoundCutoff('r1');
+        const r2Cutoff = getRoundCutoff('r2');
+        const r3Cutoff = getRoundCutoff('r3');
+        // Fix B3: No synthetic subtraction for r4
+        const r4Cutoff = getRoundCutoff('r4');
+
+        const r1Rank = fallbackObj.r1_rank ?? blendRank(branch.historicalCutoffs, testedKey, 'r1_rank');
+        const r2Rank = fallbackObj.r2_rank ?? blendRank(branch.historicalCutoffs, testedKey, 'r2_rank');
+        const r3Rank = fallbackObj.r3_rank ?? blendRank(branch.historicalCutoffs, testedKey, 'r3_rank');
+        const r4Rank = fallbackObj.r4_rank ?? blendRank(branch.historicalCutoffs, testedKey, 'r4_rank');
+
+        const rawActiveCutoff = blended?.blendedCutoff 
+          ?? (typeof fallbackObj[targetRound] === 'number' ? fallbackObj[targetRound] : (typeof fallbackObj.r1 === 'number' ? fallbackObj.r1 : '-'));
+
+        const isNumeric = typeof rawActiveCutoff === 'number';
+        const activeCutoff = isNumeric ? rawActiveCutoff : '-';
+        
+        const rawActiveRank = fallbackObj[`${targetRound}_rank`] ?? r1Rank;
+        const closingRank = typeof rawActiveRank === 'number' ? rawActiveRank : null;
+
+        const diff = isNumeric ? numPercentile - rawActiveCutoff : 0;
+
+        let classification = 'ambitious';
+        let probability = 35;
+        let badgeColor = 'bg-accent/10 text-accent border-accent/30';
+        let statusText = isNumeric ? 'Ambitious (High Competition)' : 'No Allotment in PDF (-)';
+
+        if (isNumeric) {
+          if (diff > 3.0) {
+            classification = 'safe';
+            probability = Math.min(99, Math.round(85 + (diff * 2.0)));
+            badgeColor = 'bg-success/10 text-success border-success/30';
+            statusText = 'Safe Choice (Guaranteed Backup)';
+          } else if (diff >= -3.0) {
+            classification = 'moderate';
+            probability = Math.round(55 + (diff * 10));
+            badgeColor = 'bg-warning/10 text-warning border-warning/30';
+            statusText = 'Target (Realistic Match by R1/R2/R3)';
+          } else {
+            classification = 'ambitious';
+            probability = Math.max(5, Math.round(20 + (diff * 2)));
+            badgeColor = 'bg-accent/10 text-accent border-accent/30';
+            statusText = 'Dream Reach (Aspirational Stretch)';
+          }
+        }
+
+        let seatCode = isTFWSMode ? 'TFWS' : (['PWD','DEF','AI','DIPLOMA','EWS'].includes(testedKey) ? testedKey : `${isLadies ? 'L' : 'G'}${normCat}${seatType}`);
+
+        results.push({
+          collegeId: college.id || college._id,
+          collegeCode: college.code,
+          collegeName: college.name,
+          shortName: college.shortName || college.name,
+          type: college.type || 'Autonomous / Private',
+          city: college.city,
+          region: college.region,
+          homeUniversity: college.homeUniversity,
+          avgPackage: college.avgPackage || '-',
+          highestPackage: college.highestPackage || '-',
+          topRecruiters: college.topRecruiters || [],
+          branchId: branch.id,
+          branchName: branch.name,
+          choiceCode: isTFWSMode ? (branch.tfwsChoiceCode || branch.choiceCode + 'T') : branch.choiceCode,
+          isTFWSRow: isTFWSMode,
+          intake: branch.intake || '-',
+          tfwsSeats: branch.tfwsSeats || '-',
+          categoryTested: testedKey,
+          seatCode,
+          quotaLabel,
+          isAutonomous,
+          isTopPick: !!college.isTopPick,
+          tier: college.tier || '',
+          stars: college.stars || 0,
+          counselorNote: college.counselorNote || '',
+          tags: college.tags || [],
+          r1Cutoff,
+          r2Cutoff,
+          r3Cutoff,
+          r4Cutoff,
+          activeCutoff,
+          blendedCutoff: blended?.blendedCutoff ?? activeCutoff,
+          minCutoff: blended?.minCutoff ?? activeCutoff,
+          maxCutoff: blended?.maxCutoff ?? activeCutoff,
+          cutoffTrend: blended?.trend ?? 'stable',
+          yearsOfData: blended?.yearsAvailable ?? (isNumeric ? 1 : 0),
+          yearlyBreakdown: blended?.yearlyBreakdown ?? {},
+          r1Rank,
+          r2Rank,
+          r3Rank,
+          r4Rank,
+          closingRank,
+          diff: parseFloat(diff.toFixed(2)),
+          percentileDiff: parseFloat(diff.toFixed(2)), // Fix D1 field name
+          classification,
+          probability,
+          badgeColor,
+          statusText
+        });
+      });
+    });
+  });
+
+  // Sort by closest realistic match
+  results.sort((a, b) => {
+    const weight = { safe: 4, moderate: 3, ambitious: 2, low_chance: 1 };
+    if (weight[b.classification] !== weight[a.classification]) {
+      return weight[b.classification] - weight[a.classification];
+    }
+    if (typeof a.percentileDiff === 'number' && typeof b.percentileDiff === 'number') {
+      return Math.abs(a.percentileDiff) - Math.abs(b.percentileDiff);
+    }
+    return 0;
+  });
+
+  return results;
+}

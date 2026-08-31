@@ -1,0 +1,100 @@
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { connectDB } from './config/db.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Route imports
+import authRoutes from './routes/auth.routes.js';
+import collegeRoutes from './routes/college.routes.js';
+import choiceListRoutes from './routes/choiceList.routes.js';
+import counselorRoutes from './routes/counselor.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import bookingRoutes from './routes/booking.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
+
+import { apiLimiter } from './middleware/rateLimiter.js';
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Security & Parsing Middlewares
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true
+}));
+app.use(cookieParser());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// Apply General Rate Limiter to all /api routes
+app.use('/api', apiLimiter);
+
+// Serve Uploaded PDFs Statically
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    platform: 'Praveshak Admissions API Engine',
+    version: '1.0.0',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/colleges', collegeRoutes);
+app.use('/api/choices', choiceListRoutes);
+app.use('/api/counselor', counselorRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api', paymentRoutes); // Supports both /api/create-order and /api/payment/create-order
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+  // Gracefully ignore client-side aborts, browser refreshes, or socket resets
+  if (
+    err.type === 'request.aborted' ||
+    err.code === 'ECONNRESET' ||
+    err.message === 'request aborted' ||
+    (err.name === 'BadRequestError' && String(err.message || '').toLowerCase().includes('abort'))
+  ) {
+    return;
+  }
+
+  if (res.headersSent || req.destroyed) {
+    return next(err);
+  }
+
+  console.error('[!] API Server Error:', err.stack || err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal Server Error'
+  });
+});
+
+// Start Server
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`\n======================================================`);
+    console.log(`🚀 Praveshak API Server running on http://localhost:${PORT}`);
+    console.log(`🌐 Client CORS allowed from: ${process.env.CLIENT_URL || 'http://localhost:5173'}`);
+    console.log(`📋 Health Check: http://localhost:${PORT}/api/health`);
+    console.log(`⚙️  Admin Portal API: http://localhost:${PORT}/api/admin/stats`);
+    console.log(`======================================================\n`);
+  });
+};
+
+startServer();

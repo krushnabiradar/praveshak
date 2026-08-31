@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praveshak - College Distribution Pamphlet (MHT-CET Engineering Admissions)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #0f172a;
+      --primary-glow: #3b82f6;
+      --accent: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-purple: #8b5cf6;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0f19;
+      color: var(--text-main);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Control Bar (Screen Only) */
+    .controls-bar {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      color: #fff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .controls-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-title span {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+
+    /* Container for Pamphlet Pages */
+    .pamphlet-container {
+      display: flex;
+      flex-direction: row;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+      perspective: 1000px;
+    }
+
+    /* A5 Page Definition: 148mm x 210mm (~560px x 794px at 96 DPI, scales at print) */
+    .pamphlet-page {
+      width: 148mm;
+      height: 210mm;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 13mm 12mm 10mm 12mm;
+      color: var(--text-main);
+      box-sizing: border-box;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* ===================================================
+       SIDE A: FRONT COVER STYLES
+       =================================================== */
+    .front-page {
+      background: radial-gradient(circle at 100% 0%, #eff6ff 0%, #ffffff 50%, #f0fdf4 100%);
+    }
+
+    /* Top Corner Accent Ribbon */
+    .corner-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 28px;
+      transform: rotate(45deg) translate(16px, -18px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      z-index: 10;
+    }
+
+    /* Header & Brand */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-logo-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .brand-tagline {
+      font-size: 8px;
+      font-weight: 700;
+      color: #2563eb;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
+
+    .target-badge {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 8px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .target-badge .dot {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      margin: 4px 0 10px 0;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2.5px 10px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      border: 1px solid #bfdbfe;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+
+    .hero-title span.highlight {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      position: relative;
+    }
+
+    .hero-subtitle {
+      font-size: 9.5px;
+      color: #475569;
+      line-height: 1.35;
+      font-weight: 500;
+      max-width: 90%;
+      margin: 0 auto;
+    }
+
+    /* App Preview Mockup Box */
+    .app-preview-card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      padding: 8px 10px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+      margin: 4px 0 10px 0;
+      position: relative;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .preview-score-pill {
+      font-size: 8.5px;
+      font-weight: 700;
+      background: #f8fafc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    .preview-score-pill strong {
+      color: #2563eb;
+    }
+
+    .college-items {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .college-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 8.5px;
+    }
+
+    .college-row.safe {
+      border-left: 3.5px solid #10b981;
+      background: #f0fdf4;
+    }
+
+    .college-row.target {
+      border-left: 3.5px solid #f59e0b;
+      background: #fffbeb;
+    }
+
+    .college-row.ambitious {
+      border-left: 3.5px solid #6366f1;
+      background: #eef2ff;
+    }
+
+    .college-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .college-name {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 9px;
+    }
+
+    .college-branch {
+      color: #64748b;
+      font-size: 7.5px;
+    }
+
+    .college-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .cutoff-val {
+      font-size: 8px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .badge-status {
+      font-size: 7.5px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-safe {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .badge-target {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .badge-ambitious {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    /* Key Benefits Grid (3 columns) */
+    .features-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 4px 0 10px 0;
+    }
+
+    .feature-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 5px;
+      text-align: center;
+    }
+
+    .feature-card-icon {
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .feature-card-title {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+
+    .feature-card-desc {
+      font-size: 7px;
+      color: #64748b;
+      line-height: 1.25;
+    }
+
+    /* Bottom QR CTA Box */
+    .cta-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .cta-text {
+      flex: 1;
+    }
+
+    .cta-badge {
+      background: #f59e0b;
+      color: #000;
+      font-size: 7.5px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    .cta-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 3px;
+      color: #ffffff;
+    }
+
+    .cta-sub {
+      font-size: 8px;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+
+    .cta-url {
+      font-size: 9px;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qr-wrapper {
+      background: #ffffff;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .qr-code-svg {
+      width: 62px;
+      height: 62px;
+      display: block;
+    }
+
+    .qr-scan-label {
+      font-size: 6.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* ===================================================
+       SIDE B: BACK COVER STYLES
+       =================================================== */
+    .back-page {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .back-header {
+      text-align: center;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .back-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .back-subtitle {
+      font-size: 8.5px;
+      color: #64748b;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* 3 Step Workflow */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-weight: 800;
+      font-size: 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-title {
+      font-size: 9px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1px;
+    }
+
+    .step-desc {
+      font-size: 7.5px;
+      color: #64748b;
+      line-height: 1.25;
+    }
+
+    /* Comparison Table */
+    .comparison-section {
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #1e40af;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.5px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .comparison-table th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 4px 6px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .comparison-table th:last-child {
+      background: #1e40af;
+    }
+
+    .comparison-table td {
+      padding: 4.5px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+    }
+
+    .comparison-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .comparison-table td strong {
+      color: #0f172a;
+    }
+
+    .text-bad {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .text-good {
+      color: #16a34a;
+      font-weight: 700;
+    }
+
+    /* Colleges Grid */
+    .colleges-badge-grid {
+      background: #f1f5f9;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .colleges-badge-title {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .college-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .tag-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      font-size: 7px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* Footer & Helpline Info */
+    .back-footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 6px 0 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .helpline-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .helpline-title {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .helpline-phone {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #2563eb;
+    }
+
+    .helpline-sub {
+      font-size: 6.5px;
+      color: #64748b;
+    }
+
+    .trust-stamp {
+      font-size: 6.5px;
+      font-weight: 600;
+      color: #475569;
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    /* Print Specific Media Rules */
+    @media print {
+      body {
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .controls-bar {
+        display: none !important;
+      }
+
+      .pamphlet-container {
+        gap: 0 !important;
+      }
+
+      .pamphlet-page {
+        width: 148mm !important;
+        height: 210mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 12mm 11mm 10mm 11mm !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      @page {
+        size: A5 portrait;
+        margin: 0;
+      }
+    }
+
+    /* Layout Toggle Views for Web Preview */
+    .view-front-only #page-back {
+      display: none;
+    }
+
+    .view-back-only #page-front {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen Top Control Bar (Hidden in Print) -->
+  <header class="controls-bar" id="controlsBar">
+    <div class="controls-title">
+      <span>🎓 Praveshak MHT-CET Admission Pamphlet</span>
+      <small style="font-size: 11px; opacity: 0.8; font-weight: 400;">(A5 Double-Sided Print Ready)</small>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary active" id="btnBoth" onclick="setViewMode('both')">📑 Both Sides</button>
+      <button class="btn btn-secondary" id="btnFront" onclick="setViewMode('front')">📄 Front Side</button>
+      <button class="btn btn-secondary" id="btnBack" onclick="setViewMode('back')">📄 Back Side</button>
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+        Print / Save PDF (A5)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Pamphlet Container -->
+  <main class="pamphlet-container" id="pamphletContainer">
+
+    <!-- ========================================================
+         PAGE 1: FRONT SIDE (THE HOOK, PREVIEW & QR CODE)
+         ======================================================== -->
+    <article class="pamphlet-page front-page" id="page-front">
+      <!-- Decorative Corner Badge -->
+      <div class="corner-badge">FREE 2026</div>
+
+      <!-- Top Header -->
+      <div class="header-bar">
+        <div class="brand">
+          <div class="brand-logo-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">PRAVESHAK</div>
+            <div class="brand-tagline">MHT-CET Engineering Admissions</div>
+          </div>
+        </div>
+        <div class="target-badge">
+          <div class="dot"></div>
+          DTE-CAP 2026 Engine
+        </div>
+      </div>
+
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-pill">⚡ Don't Risk Your Engineering Seat</div>
+        <h1 class="hero-title">
+          Got Your CET Percentile?<br />
+          Find Your <span class="highlight">Dream College Now!</span>
+        </h1>
+        <p class="hero-subtitle">
+          Stop paying ₹10,000–₹25,000 to admission agents. Get instant, 100% official cutoff-matched predictions for 350+ engineering colleges in Maharashtra.
+        </p>
+      </div>
+
+      <!-- App Mockup Card: Safe / Target / Ambitious -->
+      <div class="app-preview-card">
+        <div class="preview-header">
+          <span style="font-size: 8px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.4px;">
+            🔍 Live Student Prediction Preview
+          </span>
+          <span class="preview-score-pill">Score: <strong>97.45 %ile (OBC-HU)</strong></span>
+        </div>
+
+        <div class="college-items">
+          <!-- College Row 1 -->
+          <div class="college-row ambitious">
+            <div class="college-info">
+              <span class="college-name">COEP Technological University, Pune</span>
+              <span class="college-branch">Computer Engineering • Choice Code: 600624510</span>
+            </div>
+            <div class="college-status">
+              <span class="cutoff-val">Cutoff: 99.4%</span>
+              <span class="badge-status badge-ambitious">Ambitious</span>
+            </div>
+          </div>
+
+          <!-- College Row 2 -->
+          <div class="college-row target">
+            <div class="college-info">
+              <span class="college-name">PICT / SPIT / VIT Pune</span>
+              <span class="college-branch">Information Technology / AI & Data Science</span>
+            </div>
+            <div class="college-status">
+              <span class="cutoff-val">Cutoff: 97.8%</span>
+              <span class="badge-status badge-target">Target</span>
+            </div>
+          </div>
+
+          <!-- College Row 3 -->
+          <div class="college-row safe">
+            <div class="college-info">
+              <span class="college-name">PCCOE Pune / Walchand Sangli / VIIT</span>
+              <span class="college-branch">Computer Engineering / E&TC</span>
+            </div>
+            <div class="college-status">
+              <span class="cutoff-val">Cutoff: 95.2%</span>
+              <span class="badge-status badge-safe">Safe Seat ✅</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Benefits (3 Grid) -->
+      <div class="features-strip">
+        <div class="feature-card">
+          <div class="feature-card-icon">📊</div>
+          <div class="feature-card-title">Official CAP Cutoffs</div>
+          <div class="feature-card-desc">Accurate Round 1 to 4 historical data across all branches.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon">🛡️</div>
+          <div class="feature-card-title">All Quotas Mapped</div>
+          <div class="feature-card-desc">HU/OHU, Ladies, OBC, SC, ST, EWS, TFWS & DEF.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon">📋</div>
+          <div class="feature-card-title">Option Form Builder</div>
+          <div class="feature-card-desc">Zero-mistake preference list generator for CAP rounds.</div>
+        </div>
+      </div>
+
+      <!-- Bottom Call To Action & QR Code -->
+      <div class="cta-box">
+        <div class="cta-text">
+          <div class="cta-badge">🔥 100% Free Tool For Students</div>
+          <div class="cta-heading">Scan QR To Check Your Eligible Colleges Now!</div>
+          <div class="cta-sub">Find your exact Safe, Moderate & Ambitious list in under 30 seconds.</div>
+          <div class="cta-url">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+            www.praveshak.com
+          </div>
+        </div>
+        <div class="qr-wrapper">
+          <!-- Vector Crisp QR Code Representation -->
+          <svg class="qr-code-svg" viewBox="0 0 100 100" fill="#0f172a">
+            <!-- QR Finder Pattern Top-Left -->
+            <rect x="5" y="5" width="28" height="28" rx="4" fill="#1e40af" />
+            <rect x="9" y="9" width="20" height="20" rx="2" fill="#ffffff" />
+            <rect x="13" y="13" width="12" height="12" rx="2" fill="#1e40af" />
+            <!-- QR Finder Pattern Top-Right -->
+            <rect x="67" y="5" width="28" height="28" rx="4" fill="#1e40af" />
+            <rect x="71" y="9" width="20" height="20" rx="2" fill="#ffffff" />
+            <rect x="75" y="13" width="12" height="12" rx="2" fill="#1e40af" />
+            <!-- QR Finder Pattern Bottom-Left -->
+            <rect x="5" y="67" width="28" height="28" rx="4" fill="#1e40af" />
+            <rect x="9" y="71" width="20" height="20" rx="2" fill="#ffffff" />
+            <rect x="13" y="75" width="12" height="12" rx="2" fill="#1e40af" />
+            <!-- Random Data Cells Matrix -->
+            <rect x="38" y="8" width="6" height="6" />
+            <rect x="48" y="8" width="6" height="6" />
+            <rect x="56" y="16" width="6" height="6" />
+            <rect x="38" y="24" width="6" height="6" />
+            <rect x="48" y="24" width="6" height="6" />
+            <rect x="8" y="38" width="6" height="6" />
+            <rect x="16" y="46" width="6" height="6" />
+            <rect x="24" y="38" width="6" height="6" />
+            <rect x="38" y="38" width="8" height="8" fill="#2563eb" />
+            <rect x="50" y="38" width="6" height="6" />
+            <rect x="60" y="44" width="6" height="6" />
+            <rect x="70" y="38" width="6" height="6" />
+            <rect x="84" y="44" width="6" height="6" />
+            <rect x="38" y="52" width="6" height="6" />
+            <rect x="48" y="52" width="8" height="8" fill="#10b981" />
+            <rect x="62" y="56" width="6" height="6" />
+            <rect x="76" y="52" width="6" height="6" />
+            <rect x="86" y="60" width="6" height="6" />
+            <rect x="38" y="68" width="6" height="6" />
+            <rect x="48" y="76" width="6" height="6" />
+            <rect x="60" y="68" width="8" height="8" fill="#2563eb" />
+            <rect x="72" y="76" width="6" height="6" />
+            <rect x="84" y="76" width="6" height="6" />
+            <rect x="40" y="84" width="6" height="6" />
+            <rect x="54" y="84" width="6" height="6" />
+            <rect x="68" y="84" width="6" height="6" />
+            <rect x="80" y="84" width="6" height="6" />
+          </svg>
+          <span class="qr-scan-label">SCAN TO OPEN</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ========================================================
+         PAGE 2: BACK SIDE (3 STEPS, COMPARISON TABLE & CONTACT)
+         ======================================================== -->
+    <article class="pamphlet-page back-page" id="page-back">
+      <!-- Back Page Header -->
+      <div class="back-header">
+        <h2 class="back-title">How Praveshak Secures Your Admission</h2>
+        <p class="back-subtitle">Simple, data-backed engineering seat selection in 3 steps</p>
+      </div>
+
+      <!-- 3 Steps Process -->
+      <div class="steps-container">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Enter Score & Quota Details</div>
+            <div class="step-desc">Input your CET percentile, category (OPEN, OBC, SC, ST, EWS, TFWS, DEF) and Home University.</div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Explore Smart Classification</div>
+            <div class="step-desc">Instantly see colleges categorized into <strong>Safe Seats</strong>, <strong>Target Choices</strong>, and <strong>Ambitious Stretch</strong>.</div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Export Verified CAP Option Form</div>
+            <div class="step-desc">Download an optimized, priority-ordered choice list ready to copy into the official State CET Cell CAP portal.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Section: Private Consultants vs Praveshak -->
+      <div class="comparison-section">
+        <div class="section-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 16v1a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h11a2 2 0 012 2v1"/><path d="M18 8h4a2 2 0 012 2v7a2 2 0 01-2 2h-4"/><circle cx="8" cy="12" r="2"/></svg>
+          Why Choose Praveshak Over Private Agents?
+        </div>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th style="width: 28%;">Feature</th>
+              <th style="width: 36%;">Private Consultants</th>
+              <th style="width: 36%;">Praveshak Platform</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cost</strong></td>
+              <td class="text-bad">₹5,000 – ₹25,000</td>
+              <td class="text-good">FREE / Student-Friendly</td>
+            </tr>
+            <tr>
+              <td><strong>Data Source</strong></td>
+              <td>Outdated intuition & guesswork</td>
+              <td class="text-good">Official DTE-CAP Round 1–4</td>
+            </tr>
+            <tr>
+              <td><strong>Quota Handling</strong></td>
+              <td class="text-bad">Frequent reservation errors</td>
+              <td class="text-good">100% Exact Category Logic</td>
+            </tr>
+            <tr>
+              <td><strong>Option Strategy</strong></td>
+              <td>Promotes sponsored colleges</td>
+              <td class="text-good">Unbiased & Merit-Driven</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Colleges Covered Grid -->
+      <div class="colleges-badge-grid">
+        <div class="colleges-badge-title">🏛️ 350+ Engineering Colleges Covered Across Maharashtra</div>
+        <div class="college-tags">
+          <span class="tag-item">COEP Pune</span>
+          <span class="tag-item">VJTI Mumbai</span>
+          <span class="tag-item">SPIT Andheri</span>
+          <span class="tag-item">PICT Pune</span>
+          <span class="tag-item">VIT Pune</span>
+          <span class="tag-item">DJ Sanghvi</span>
+          <span class="tag-item">Walchand Sangli</span>
+          <span class="tag-item">PCCOE Pune</span>
+          <span class="tag-item">Cummins College</span>
+          <span class="tag-item">Ramdeobaba Nagpur</span>
+          <span class="tag-item">MIT-WPU</span>
+          <span class="tag-item">Thadomal Shahani</span>
+          <span class="tag-item">VIIT Pune</span>
+          <span class="tag-item">+ All Govt & Autonomous Colleges</span>
+        </div>
+      </div>
+
+      <!-- Back Page Footer & Student Support Info -->
+      <div class="back-footer">
+        <div class="helpline-box">
+          <div class="helpline-title">
+            <span>💬</span> Need Guidance or Choice-List Review?
+          </div>
+          <div class="helpline-phone">WhatsApp Support: +91 98765 43210</div>
+          <div class="helpline-sub">Free student doubt clearing & CAP updates community</div>
+        </div>
+        <div class="trust-stamp">
+          <strong>Praveshak.com</strong><br />
+          Maharashtra's Trusted<br />Engineering Admission Tool
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    // View Switcher for Web Preview
+    function setViewMode(mode) {
+      const container = document.getElementById('pamphletContainer');
+      const btnBoth = document.getElementById('btnBoth');
+      const btnFront = document.getElementById('btnFront');
+      const btnBack = document.getElementById('btnBack');
+
+      btnBoth.classList.remove('active');
+      btnFront.classList.remove('active');
+      btnBack.classList.remove('active');
+      container.classList.remove('view-front-only', 'view-back-only');
+
+      if (mode === 'front') {
+        btnFront.classList.add('active');
+        container.classList.add('view-front-only');
+      } else if (mode === 'back') {
+        btnBack.classList.add('active');
+        container.classList.add('view-back-only');
+      } else {
+        btnBoth.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
