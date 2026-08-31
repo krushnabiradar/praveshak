@@ -61,6 +61,19 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api', paymentRoutes); // Supports both /api/create-order and /api/payment/create-order
 
+// Serve static client bundle if built (Production Support)
+const distPath = path.resolve(__dirname, '../../dist');
+app.use(express.static(distPath));
+
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+    return next();
+  }
+  res.sendFile(path.resolve(distPath, 'index.html'), (err) => {
+    if (err) next();
+  });
+});
+
 // Global Error Handler
 app.use((err, req, res, next) => {
   // Gracefully ignore client-side aborts, browser refreshes, or socket resets
