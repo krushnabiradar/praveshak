@@ -15,7 +15,8 @@ import {
   MapPin,
   Sparkles,
   Star,
-  Scale
+  Scale,
+  Loader2
 } from 'lucide-react';
 import { UNIVERSITIES, CATEGORIES, CANONICAL_BRANCH_STREAMS } from '../../data/constants';
 import { calculateEligibility, normalizeCategory } from '../../utils/matchingEngine';
@@ -379,9 +380,16 @@ export default function CollegeExplorerTab({
               <h2 className="text-xl font-extrabold text-foreground tracking-tight">
                 Maharashtra Engineering College Directory
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
-                {filteredResults.length} Matching Choices
-              </span>
+              {isLoadingColleges || (!collegesData || collegesData.length === 0) ? (
+                <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold flex items-center gap-1.5 animate-pulse">
+                  <Loader2 className="w-3 h-3 animate-spin text-primary" />
+                  <span>Loading 380+ Institutes...</span>
+                </span>
+              ) : (
+                <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
+                  {filteredResults.length} Matching Choices
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               University: <strong className="text-foreground">{currentUniObj.name}</strong> • Category Quota: <strong className="text-primary font-mono">{activeGender === 'Ladies' ? 'L' : 'G'}{normalizeCategory(activeCategory)}{examType === 'mht_cet' ? 'S' : ''}</strong>
@@ -659,7 +667,30 @@ export default function CollegeExplorerTab({
 
               {/* Table Body */}
               <tbody className="divide-y divide-border/80">
-                {filteredResults.length === 0 ? (
+                {isLoadingColleges || (!collegesData || collegesData.length === 0) ? (
+                  Array.from({ length: 7 }).map((_, i) => (
+                    <tr key={`skeleton-${i}`} className="animate-pulse">
+                      <td className="py-3 px-2 text-center"><div className="w-4 h-4 bg-muted rounded mx-auto" /></td>
+                      <td className="py-3 px-3.5"><div className="w-10 h-4 bg-muted rounded font-mono" /></td>
+                      <td className="py-3 px-3.5">
+                        <div className="space-y-1.5">
+                          <div className="w-48 sm:w-64 h-4 bg-muted rounded" />
+                          <div className="w-32 h-3 bg-muted/60 rounded" />
+                        </div>
+                      </td>
+                      <td className="py-3 px-3.5"><div className="w-20 h-4 bg-muted rounded" /></td>
+                      <td className="py-3 px-3.5"><div className="w-36 h-4 bg-muted rounded" /></td>
+                      <td className="py-3 px-3.5"><div className="w-24 h-4 bg-muted rounded font-mono" /></td>
+                      <td className="py-3 px-3 text-center"><div className="w-8 h-4 bg-muted rounded mx-auto" /></td>
+                      <td className="py-3 px-3.5 text-right"><div className="w-14 h-6 bg-muted rounded ml-auto" /></td>
+                      <td className="py-3 px-3.5 text-right"><div className="w-14 h-6 bg-muted rounded ml-auto" /></td>
+                      <td className="py-3 px-3.5 text-right"><div className="w-14 h-6 bg-muted rounded ml-auto" /></td>
+                      <td className="py-3 px-3.5 text-right"><div className="w-14 h-6 bg-muted rounded ml-auto" /></td>
+                      <td className="py-3 px-3 text-center"><div className="w-10 h-4 bg-muted rounded mx-auto" /></td>
+                      <td className="py-3 px-3.5 text-center sticky right-0 bg-card"><div className="w-16 h-7 bg-muted rounded-lg mx-auto" /></td>
+                    </tr>
+                  ))
+                ) : filteredResults.length === 0 ? (
                   <tr>
                     <td colSpan="13" className="py-12 text-center text-muted-foreground">
                       No colleges match the selected criteria for {currentRegionName}. Click &quot;Show All Maharashtra&quot; or broaden filters.
@@ -939,7 +970,33 @@ export default function CollegeExplorerTab({
       ) : (
         /* VIEW 2: CARDS GRID VIEW */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
-          {filteredResults.map((item, idx) => {
+          {isLoadingColleges || (!collegesData || collegesData.length === 0) ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <div key={`card-skeleton-${i}`} className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4 animate-pulse">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex gap-2">
+                      <div className="w-16 h-4 bg-muted rounded font-mono" />
+                      <div className="w-20 h-4 bg-muted rounded" />
+                    </div>
+                    <div className="w-3/4 h-5 bg-muted rounded" />
+                    <div className="w-1/2 h-4 bg-muted/70 rounded" />
+                  </div>
+                  <div className="w-24 h-6 bg-muted rounded-xl" />
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30 border border-border/40 space-y-2">
+                  <div className="w-32 h-4 bg-muted rounded" />
+                  <div className="w-full h-8 bg-muted/60 rounded" />
+                </div>
+                <div className="w-full h-9 bg-muted rounded-xl" />
+              </div>
+            ))
+          ) : filteredResults.length === 0 ? (
+            <div className="col-span-full py-16 text-center text-muted-foreground bg-card rounded-2xl border border-border p-8">
+              No colleges match the selected criteria for {currentRegionName}. Click &quot;Show All Maharashtra&quot; or broaden filters.
+            </div>
+          ) : (
+            filteredResults.map((item, idx) => {
             const isAdded = choiceList.some(c => c.choiceCode === item.choiceCode);
             const curation = isCollegeTopPick(item.collegeCode, item.collegeName, item);
 
@@ -1083,7 +1140,7 @@ export default function CollegeExplorerTab({
 
               </div>
             );
-          })}
+          }))}
         </div>
       )}
 
