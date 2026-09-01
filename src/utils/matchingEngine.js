@@ -276,19 +276,24 @@ export function calculateEligibility({
           const r2Num = typeof r2 === 'number' ? r2 : parseFloat(r2);
           const drop = !isNaN(r1Num) && !isNaN(r4Num) ? (r1Num - r4Num).toFixed(2) : !isNaN(r1Num) && !isNaN(r3Num) ? (r1Num - r3Num).toFixed(2) : !isNaN(r1Num) && !isNaN(r2Num) ? (r1Num - r2Num).toFixed(2) : null;
 
-          yearlyHistory.push({
-            year: yr,
-            isCurrent: yr === (college.activeYear || '2026-27'),
-            r1,
-            r2,
-            r3,
-            r4,
-            r1_rank,
-            r2_rank,
-            r3_rank,
-            r4_rank,
-            drop: drop && parseFloat(drop) > 0 ? drop : null
-          });
+          const hasData = (r1 !== '-' && r1 !== undefined) || (r2 !== '-' && r2 !== undefined) || (r3 !== '-' && r3 !== undefined) || (r4 !== '-' && r4 !== undefined);
+          const isCurrentYear = yr === (college.activeYear || '2026-27');
+
+          if (hasData || isCurrentYear) {
+            yearlyHistory.push({
+              year: yr,
+              isCurrent: isCurrentYear,
+              r1,
+              r2,
+              r3,
+              r4,
+              r1_rank,
+              r2_rank,
+              r3_rank,
+              r4_rank,
+              drop: drop && parseFloat(drop) > 0 ? drop : null
+            });
+          }
         });
 
         results.push({

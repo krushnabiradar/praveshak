@@ -799,16 +799,24 @@ export default function CollegeExplorerTab({
 
                         {/* 7. R1 Cutoff */}
                         <td className="py-2.5 px-3.5 text-right font-mono">
-                          <div className="flex flex-col gap-1">
+                          <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`flex flex-col items-end ${yh.isCurrent ? 'font-extrabold text-foreground' : 'text-muted-foreground'}`}>
-                                  <div className="flex items-center gap-1">
-                                    <span className="text-[9px] px-1 py-0.2 rounded bg-muted text-muted-foreground font-sans font-bold">{yh.year.slice(2, 4)}</span>
-                                    <span>{typeof yh.r1 === 'number' ? `${yh.r1}%` : yh.r1}</span>
+                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-extrabold text-foreground' : 'text-muted-foreground'}`}>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold whitespace-nowrap ${
+                                      yh.isCurrent 
+                                        ? 'bg-primary/15 text-primary border border-primary/25 shadow-2xs' 
+                                        : 'bg-muted text-muted-foreground border border-border/70'
+                                    }`}>
+                                      {yh.year}
+                                    </span>
+                                    <span className={yh.isCurrent ? 'text-foreground font-black' : 'text-muted-foreground'}>{typeof yh.r1 === 'number' ? `${yh.r1}%` : yh.r1}</span>
                                   </div>
-                                  {yh.r1_rank && (
+                                  {yh.r1_rank ? (
                                     <div className="text-[9px] text-muted-foreground font-normal">#{yh.r1_rank.toLocaleString('en-IN')}</div>
+                                  ) : (
+                                    <div className="text-[9px] text-transparent select-none">-</div>
                                   )}
                                 </div>
                               ))
@@ -823,13 +831,15 @@ export default function CollegeExplorerTab({
 
                         {/* 8. R2 Cutoff */}
                         <td className="py-2.5 px-3.5 text-right font-mono">
-                          <div className="flex flex-col gap-1">
+                          <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`flex flex-col items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                                   <div>{typeof yh.r2 === 'number' ? `${yh.r2}%` : yh.r2}</div>
-                                  {yh.r2_rank && (
+                                  {yh.r2_rank ? (
                                     <div className="text-[9px] text-muted-foreground font-normal">#{yh.r2_rank.toLocaleString('en-IN')}</div>
+                                  ) : (
+                                    <div className="text-[9px] text-transparent select-none">-</div>
                                   )}
                                 </div>
                               ))
@@ -844,13 +854,15 @@ export default function CollegeExplorerTab({
 
                         {/* 9. R3 Cutoff */}
                         <td className="py-2.5 px-3.5 text-right font-mono">
-                          <div className="flex flex-col gap-1">
+                          <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`flex flex-col items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                                   <div>{typeof yh.r3 === 'number' ? `${yh.r3}%` : yh.r3}</div>
-                                  {yh.r3_rank && (
+                                  {yh.r3_rank ? (
                                     <div className="text-[9px] text-muted-foreground font-normal">#{yh.r3_rank.toLocaleString('en-IN')}</div>
+                                  ) : (
+                                    <div className="text-[9px] text-transparent select-none">-</div>
                                   )}
                                 </div>
                               ))
@@ -865,13 +877,15 @@ export default function CollegeExplorerTab({
 
                         {/* 10. R4 Cutoff */}
                         <td className="py-2.5 px-3.5 text-right font-mono">
-                          <div className="flex flex-col gap-1">
+                          <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`flex flex-col items-end ${yh.isCurrent ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
                                   <div>{typeof yh.r4 === 'number' ? `${yh.r4}%` : yh.r4}</div>
-                                  {yh.r4_rank && (
+                                  {yh.r4_rank ? (
                                     <div className="text-[9px] text-primary/70 font-normal">#{yh.r4_rank.toLocaleString('en-IN')}</div>
+                                  ) : (
+                                    <div className="text-[9px] text-transparent select-none">-</div>
                                   )}
                                 </div>
                               ))
@@ -886,12 +900,12 @@ export default function CollegeExplorerTab({
 
                         {/* 11. Shift Delta */}
                         <td className="py-2.5 px-3 text-center whitespace-nowrap font-mono">
-                          <div className="flex flex-col gap-1 items-center">
+                          <div className="flex flex-col gap-1.5 items-center">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className="h-[28px] flex items-center justify-center">
+                                <div key={yh.year} className="h-[36px] flex items-center justify-center">
                                   {yh.drop ? (
-                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-[9px]" title={`AY ${yh.year} Cutoff Drop across CAP rounds`}>
+                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-[9px] shadow-2xs" title={`AY ${yh.year} Cutoff Drop across CAP rounds`}>
                                       <TrendingDown className="w-2.5 h-2.5" />
                                       <span>▼ {yh.drop}%</span>
                                     </span>
@@ -1098,10 +1112,16 @@ export default function CollegeExplorerTab({
                       {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                         item.yearlyHistory.map((yh) => (
                           <div key={yh.year} className="flex items-center justify-between text-[11px]">
-                            <span className="text-[10px] font-bold text-muted-foreground font-sans px-1 rounded bg-muted">AY {yh.year}</span>
-                            <span>R1: <strong className={yh.isCurrent ? "text-foreground" : "text-muted-foreground"}>{typeof yh.r1 === 'number' ? `${yh.r1}%` : yh.r1}</strong>{yh.r1_rank && <span className="text-[9px] text-muted-foreground ml-0.5">(#{yh.r1_rank.toLocaleString('en-IN')})</span>}</span>
-                            <span>R2: <strong className={yh.isCurrent ? "text-foreground" : "text-muted-foreground"}>{typeof yh.r2 === 'number' ? `${yh.r2}%` : yh.r2}</strong>{yh.r2_rank && <span className="text-[9px] text-muted-foreground ml-0.5">(#{yh.r2_rank.toLocaleString('en-IN')})</span>}</span>
-                            <span>R3: <strong className={yh.isCurrent ? "text-foreground" : "text-muted-foreground"}>{typeof yh.r3 === 'number' ? `${yh.r3}%` : yh.r3}</strong>{yh.r3_rank && <span className="text-[9px] text-muted-foreground ml-0.5">(#{yh.r3_rank.toLocaleString('en-IN')})</span>}</span>
+                            <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                              yh.isCurrent 
+                                ? 'bg-primary/15 text-primary border border-primary/25 shadow-2xs' 
+                                : 'bg-muted text-muted-foreground border border-border/70'
+                            }`}>
+                              AY {yh.year}
+                            </span>
+                            <span>R1: <strong className={yh.isCurrent ? "text-foreground font-black" : "text-muted-foreground"}>{typeof yh.r1 === 'number' ? `${yh.r1}%` : yh.r1}</strong>{yh.r1_rank && <span className="text-[9px] text-muted-foreground ml-0.5">(#{yh.r1_rank.toLocaleString('en-IN')})</span>}</span>
+                            <span>R2: <strong className={yh.isCurrent ? "text-foreground font-bold" : "text-muted-foreground"}>{typeof yh.r2 === 'number' ? `${yh.r2}%` : yh.r2}</strong>{yh.r2_rank && <span className="text-[9px] text-muted-foreground ml-0.5">(#{yh.r2_rank.toLocaleString('en-IN')})</span>}</span>
+                            <span>R3: <strong className={yh.isCurrent ? "text-foreground font-bold" : "text-muted-foreground"}>{typeof yh.r3 === 'number' ? `${yh.r3}%` : yh.r3}</strong>{yh.r3_rank && <span className="text-[9px] text-muted-foreground ml-0.5">(#{yh.r3_rank.toLocaleString('en-IN')})</span>}</span>
                           </div>
                         ))
                       ) : (
