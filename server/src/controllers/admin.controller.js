@@ -353,6 +353,10 @@ export const previewStoredPdf = async (req, res) => {
       25
     );
 
+    const cleanFileUrl = resolvedPath.startsWith('http') 
+      ? resolvedPath 
+      : `/uploads/${path.basename(resolvedPath)}`;
+
     return res.json({
       success: true,
       file: {
@@ -360,7 +364,7 @@ export const previewStoredPdf = async (req, res) => {
         filename: doc.filename,
         originalName: doc.originalName,
         filePath: resolvedPath,
-        fileUrl: doc.fileUrl || resolvedPath,
+        fileUrl: cleanFileUrl,
         academicYear: doc.academicYear,
         pdfType: doc.pdfType,
         roundKey: doc.roundKey,
@@ -393,14 +397,14 @@ export const commitPdf = async (req, res) => {
       examType
     );
 
-    const sizeInMb = isUrl ? 'Cloud' : (fs.statSync(filePath).size / (1024 * 1024)).toFixed(2);
-    const fileUrl = isUrl ? filePath : `/uploads/${path.basename(filePath)}`;
+    const sizeInMb = isUrl ? 'Cloud' : (fs.statSync(resolvedPath).size / (1024 * 1024)).toFixed(2);
+    const fileUrl = isUrl ? resolvedPath : `/uploads/${path.basename(resolvedPath)}`;
 
     const pdfDoc = await PdfDocument.findOneAndUpdate(
       { academicYear, pdfType, roundKey },
       {
-        filename: filename || path.basename(filePath),
-        originalName: originalName || path.basename(filePath),
+        filename: filename || path.basename(resolvedPath),
+        originalName: originalName || path.basename(resolvedPath),
         academicYear,
         examType,
         roundKey,
@@ -408,8 +412,8 @@ export const commitPdf = async (req, res) => {
         pdfType,
         title: title || `Official AY ${academicYear} ${pdfType} (${examType.toUpperCase()}) PDF`,
         fileSize: isUrl ? `${(parseResult?.totalPages || 0)} pgs` : `${sizeInMb} MB`,
-        sizeBytes: isUrl ? 0 : fs.statSync(filePath).size,
-        filePath,
+        sizeBytes: isUrl ? 0 : fs.statSync(resolvedPath).size,
+        filePath: resolvedPath,
         fileUrl,
         status: 'parsed_and_live',
         parsedStats: {
@@ -445,10 +449,18 @@ export const getStoredPdfs = async (req, res) => {
     const pdfs = await PdfDocument.find(query).sort({ academicYear: -1, createdAt: -1 });
     const distinctYears = await PdfDocument.distinct('academicYear');
 
+    const sanitizedPdfs = pdfs.map(doc => {
+      const d = doc.toObject();
+      if (d.fileUrl && !d.fileUrl.startsWith('http')) {
+        d.fileUrl = `/uploads/${path.basename(d.fileUrl)}`;
+      }
+      return d;
+    });
+
     return res.json({ 
       success: true, 
-      count: pdfs.length, 
-      data: pdfs,
+      count: sanitizedPdfs.length, 
+      data: sanitizedPdfs,
       distinctYears: distinctYears.length ? distinctYears : ['2026-27', '2025-26', '2024-25']
     });
   } catch (error) {

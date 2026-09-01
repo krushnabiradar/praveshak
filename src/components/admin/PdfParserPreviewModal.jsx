@@ -112,57 +112,68 @@ export default function PdfParserPreviewModal({
     }
   };
 
+  const previewUrl = file?.fileUrl 
+    ? (file.fileUrl.startsWith('http') ? file.fileUrl : `/uploads/${file.fileUrl.split(/[/\\]/).pop()}`)
+    : '';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-card w-full max-w-7xl h-[94vh] rounded-3xl border border-border shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-card w-full max-w-7xl h-[92vh] rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-border bg-muted/40 flex items-center justify-between gap-4 shrink-0">
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-3 bg-muted/40 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
-              <Sparkles className="w-5 h-5 text-accent" />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+              <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-foreground text-sm sm:text-base font-display truncate">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-extrabold text-foreground text-sm truncate">
                   OpenDataLoader PDF Parser & Multi-Category Extraction Inspector
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-black shrink-0">
-                  {preview.accuracyScore || 99.6}% Geometry Matched
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                  accuracyScore >= 80 
+                    ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' 
+                    : accuracyScore >= 50 
+                    ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' 
+                    : 'bg-primary/10 text-primary border-primary/20'
+                }`}>
+                  {accuracyScore}% Geometry Matched
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground truncate">
-                {file.originalName || file.filename} • AY {file.academicYear} • {file.pdfType} ({file.roundKey?.toUpperCase()})
+              <p className="text-[11px] text-muted-foreground truncate">
+                {file.originalName || file.filename} • AY {academicYear} • {pdfType} ({examType?.toUpperCase()})
               </p>
             </div>
           </div>
 
-          {/* Quick Metrics & Close */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden md:flex items-center gap-3 text-xs">
-              <span className="px-2.5 py-1 rounded-xl bg-card border border-border font-bold text-foreground">
-                📄 {preview.totalPages} Total Pages
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-3 text-xs bg-card px-3 py-1.5 rounded-xl border border-border">
+              <span className="flex items-center gap-1.5 text-muted-foreground font-medium">
+                📄 <strong className="text-foreground">{totalPages}</strong> Total Pages
               </span>
-              <span className="px-2.5 py-1 rounded-xl bg-card border border-border font-bold text-primary">
-                🏛️ {preview.institutesCount} Institutes Detected
+              <span className="w-px h-3 bg-border" />
+              <span className="flex items-center gap-1.5 text-muted-foreground font-medium">
+                🏛️ <strong className="text-foreground">{institutesCount}</strong> Institutes Detected
               </span>
-              <span className="px-2.5 py-1 rounded-xl bg-card border border-border font-bold text-accent">
-                📑 {preview.totalBranchesCount} Choice Codes
+              <span className="w-px h-3 bg-border" />
+              <span className="flex items-center gap-1.5 text-muted-foreground font-medium">
+                📊 <strong className="text-foreground">{totalBranchesCount}</strong> Choice Codes
               </span>
             </div>
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-xl bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Commit Error Alert */}
+        {/* Global Error Banner */}
         {commitError && (
-          <div className="p-3 bg-destructive/15 border-b border-destructive/30 text-destructive text-xs flex items-center justify-between px-6 shrink-0">
+          <div className="p-3 bg-destructive/10 border-b border-destructive/20 text-destructive text-xs font-semibold flex items-center justify-between gap-2 px-5">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{commitError}</span>
@@ -184,9 +195,9 @@ export default function PdfParserPreviewModal({
                 <span className="text-foreground">Official PDF Document Stream</span>
               </div>
               
-              {file.fileUrl && (
+              {previewUrl && (
                 <a
-                  href={file.fileUrl.startsWith('http') ? file.fileUrl : file.fileUrl.startsWith('/') ? file.fileUrl : `/uploads/${file.fileUrl}`}
+                  href={previewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 text-primary hover:underline text-[11px]"
@@ -198,9 +209,9 @@ export default function PdfParserPreviewModal({
             </div>
 
             <div className="flex-1 relative bg-slate-900/10 min-h-0">
-              {file.fileUrl ? (
+              {previewUrl ? (
                 <iframe
-                  src={`${file.fileUrl.startsWith('http') ? file.fileUrl : file.fileUrl.startsWith('/') ? file.fileUrl : `/uploads/${file.fileUrl}`}#toolbar=1`}
+                  src={`${previewUrl}#toolbar=1`}
                   className="w-full h-full border-0"
                   title="PDF Stream Preview"
                 />
