@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Zap,
   AlertCircle,
   Loader2,
   PhoneCall,
@@ -47,8 +46,8 @@ export default function AuthModal({
   }, [isOpen, initialMode, defaultPercentile]);
 
   // Single Login Form State
-  const [identifier, setIdentifier] = useState('admin@praveshak.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
 
   // Strategy Call Booking Form State
   const [strategyForm, setStrategyForm] = useState({
@@ -68,12 +67,6 @@ export default function AuthModal({
   });
 
   if (!isOpen) return null;
-
-  const handleFillPreset = (presetIdentifier, presetPassword) => {
-    setIdentifier(presetIdentifier);
-    setPassword(presetPassword);
-    setErrorMessage('');
-  };
 
   const handleLoginSubmit = async (e) => {
     if (e) e.preventDefault();
@@ -95,17 +88,7 @@ export default function AuthModal({
     } catch (err) {
       console.error('Auth API Error via axios:', err);
       const serverMsg = err.response?.data?.message;
-      if (serverMsg) {
-        setErrorMessage(serverMsg);
-      } else {
-        // Direct Admin access fallback
-        const lower = identifier.toLowerCase();
-        if (lower.includes('admin')) {
-          onSuccessLogin({ role: 'admin', user: { name: 'Super Admin', email: identifier, role: 'admin' } });
-        } else {
-          setErrorMessage('Unable to connect to authentication server.');
-        }
-      }
+      setErrorMessage(serverMsg || 'Invalid credentials or unable to connect to server.');
     } finally {
       setIsLoading(false);
     }
@@ -249,29 +232,6 @@ export default function AuthModal({
                 </button>
               </div>
 
-              {/* Quick 1-Click Fill Preset Chips */}
-              <div className="mb-4 p-3 rounded-2xl bg-muted/50 border border-border space-y-2 text-xs">
-                <div className="flex items-center justify-between font-bold text-foreground text-[11px]">
-                  <div className="flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                    <span>Quick Admin Sign In (1-Click Fill):</span>
-                  </div>
-                  <span className="text-[10px] text-primary font-semibold">Live Database</span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleFillPreset('admin@praveshak.com', 'Admin@123')}
-                    className={`p-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
-                      identifier === 'admin@praveshak.com' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'bg-card hover:bg-muted text-foreground border-border'
-                    }`}
-                  >
-                    <span>🛡️ Super Admin (admin@praveshak.com)</span>
-                    <span className="text-[10px] opacity-80 font-mono">Admin@123</span>
-                  </button>
-                </div>
-              </div>
-
               {/* Error Message Alert */}
               {errorMessage && (
                 <div className="mb-4 p-3 rounded-xl bg-destructive/15 border border-destructive/30 text-destructive text-xs font-bold flex items-center gap-2 animate-in fade-in">
@@ -292,7 +252,7 @@ export default function AuthModal({
                     <input
                       type="text"
                       required
-                      placeholder="student@praveshak.com / 9876543210"
+                      placeholder="name@example.com or 10-digit mobile"
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 text-xs rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none"
@@ -305,9 +265,6 @@ export default function AuthModal({
                     <label className="text-xs font-bold text-foreground">
                       Password
                     </label>
-                    <span className="text-[10px] text-muted-foreground">
-                      e.g. Student@123 / Admin@123
-                    </span>
                   </div>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
