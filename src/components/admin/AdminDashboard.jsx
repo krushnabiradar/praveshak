@@ -63,7 +63,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [selectedYear, setSelectedYear] = useState('2025-26');
-  const [availableYears, setAvailableYears] = useState(['2026-27', '2025-26', '2024-25', '2023-24']);
+  const [availableYears, setAvailableYears] = useState(['2027-28', '2026-27', '2025-26', '2024-25', '2023-24']);
   const [isIngesting, setIsIngesting] = useState(false);
   const [ingestSuccess, setIngestSuccess] = useState(false);
   const [showAddCounselorModal, setShowAddCounselorModal] = useState(false);
@@ -74,6 +74,15 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
   // Stored Multi-Year PDF Registry from MongoDB
   const [storedPdfsRegistry, setStoredPdfsRegistry] = useState([]);
   const [registryFilterYear, setRegistryFilterYear] = useState('all');
+
+  const registryYears = useMemo(() => {
+    const years = new Set(['2026-27', '2025-26', '2024-25']);
+    (availableYears || []).forEach(y => years.add(y));
+    (storedPdfsRegistry || []).forEach(d => {
+      if (d.academicYear) years.add(d.academicYear);
+    });
+    return Array.from(years).filter(Boolean).sort().reverse();
+  }, [availableYears, storedPdfsRegistry]);
 
   // New Custom PDF Form State
   const [customPdfForm, setCustomPdfForm] = useState({
@@ -686,38 +695,8 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
             </div>
           </div>
 
-          {/* Right: Year Switcher, Actions & Exit */}
+          {/* Right: Actions & Exit */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            
-            {/* Academic Year Switcher & Add Year Trigger */}
-            <div className="flex items-center gap-1 text-xs">
-              <select
-                value={selectedYear}
-                onChange={(e) => {
-                  if (e.target.value === '__add_new__') {
-                    setShowAddYearModal(true);
-                  } else {
-                    setSelectedYear(e.target.value);
-                  }
-                }}
-                className="px-2.5 py-1.5 rounded-xl border border-border bg-card font-bold text-primary text-xs shadow-xs focus:ring-2 focus:ring-primary focus:outline-none"
-              >
-                {availableYears.map(yr => (
-                  <option key={yr} value={yr}>AY {yr}</option>
-                ))}
-                <option value="__add_new__">+ Add Academic Year...</option>
-              </select>
-
-              <button
-                type="button"
-                onClick={() => setShowAddYearModal(true)}
-                className="p-1.5 rounded-xl bg-card border border-border hover:bg-muted text-foreground font-bold text-xs flex items-center justify-center cursor-pointer transition-colors shadow-xs"
-                title="Add New Academic Year"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
             {/* Quick CTAs */}
             <button
               onClick={() => setShowAddCounselorModal(true)}
@@ -962,9 +941,11 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                       className="px-3 py-1.5 rounded-xl border border-border bg-background text-xs font-bold text-foreground focus:ring-2 focus:ring-primary focus:outline-none"
                     >
                       <option value="all">All Academic Years</option>
-                      <option value="2026-27">AY 2026–27 (Upcoming)</option>
-                      <option value="2025-26">AY 2025–26 (Active Baseline)</option>
-                      <option value="2024-25">AY 2024–25 (Historical)</option>
+                      {registryYears.map((yr) => (
+                        <option key={yr} value={yr}>
+                          AY {yr}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
