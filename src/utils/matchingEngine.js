@@ -237,6 +237,60 @@ export function calculateEligibility({
 
         let seatCode = isTFWSMode ? 'TFWS' : (['PWD','DEF','AI','DIPLOMA','EWS'].includes(testedKey) ? testedKey : `${isLadies ? 'L' : 'G'}${normCat}${seatType}`);
 
+        // Extract multi-year exact cutoffs and ranks across all available academic years
+        const defaultYears = ['2026-27', '2025-26', '2024-25'];
+        const existingYears = new Set(defaultYears);
+        if (branch.historicalCutoffs) {
+          if (typeof branch.historicalCutoffs.keys === 'function') {
+            for (const k of branch.historicalCutoffs.keys()) existingYears.add(k);
+          } else if (typeof branch.historicalCutoffs === 'object') {
+            for (const k of Object.keys(branch.historicalCutoffs)) existingYears.add(k);
+          }
+        }
+        if (college.activeYear) existingYears.add(college.activeYear);
+
+        const sortedYears = Array.from(existingYears).sort().reverse().slice(0, 3);
+        const yearlyHistory = [];
+
+        sortedYears.forEach(yr => {
+          const yrData = (typeof branch.historicalCutoffs?.get === 'function')
+            ? branch.historicalCutoffs.get(yr)
+            : branch.historicalCutoffs?.[yr];
+
+          const catData = yrData?.[testedKey] || yrData?.[normCat] || yrData?.['OPEN'] || null;
+          const sourceData = catData || (yr === (college.activeYear || '2026-27') ? fallbackObj : null);
+
+          const r1 = sourceData?.r1 !== undefined && sourceData.r1 !== null ? sourceData.r1 : '-';
+          const r2 = sourceData?.r2 !== undefined && sourceData.r2 !== null ? sourceData.r2 : '-';
+          const r3 = sourceData?.r3 !== undefined && sourceData.r3 !== null ? sourceData.r3 : '-';
+          const r4 = sourceData?.r4 !== undefined && sourceData.r4 !== null ? sourceData.r4 : '-';
+
+          const r1_rank = sourceData?.r1_rank ?? null;
+          const r2_rank = sourceData?.r2_rank ?? null;
+          const r3_rank = sourceData?.r3_rank ?? null;
+          const r4_rank = sourceData?.r4_rank ?? null;
+
+          const r1Num = typeof r1 === 'number' ? r1 : parseFloat(r1);
+          const r4Num = typeof r4 === 'number' ? r4 : parseFloat(r4);
+          const r3Num = typeof r3 === 'number' ? r3 : parseFloat(r3);
+          const r2Num = typeof r2 === 'number' ? r2 : parseFloat(r2);
+          const drop = !isNaN(r1Num) && !isNaN(r4Num) ? (r1Num - r4Num).toFixed(2) : !isNaN(r1Num) && !isNaN(r3Num) ? (r1Num - r3Num).toFixed(2) : !isNaN(r1Num) && !isNaN(r2Num) ? (r1Num - r2Num).toFixed(2) : null;
+
+          yearlyHistory.push({
+            year: yr,
+            isCurrent: yr === (college.activeYear || '2026-27'),
+            r1,
+            r2,
+            r3,
+            r4,
+            r1_rank,
+            r2_rank,
+            r3_rank,
+            r4_rank,
+            drop: drop && parseFloat(drop) > 0 ? drop : null
+          });
+        });
+
         results.push({
           collegeId: college.id || college._id,
           collegeCode: college.code,
@@ -275,6 +329,7 @@ export function calculateEligibility({
           cutoffTrend: blended?.trend ?? 'stable',
           yearsOfData: blended?.yearsAvailable ?? (isNumeric ? 1 : 0),
           yearlyBreakdown: blended?.yearlyBreakdown ?? {},
+          yearlyHistory,
           r1Rank,
           r2Rank,
           r3Rank,
