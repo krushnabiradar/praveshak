@@ -61,6 +61,13 @@ export default function PdfParserPreviewModal({
 
   const { file = {}, preview = {} } = previewData;
   const institutes = preview.institutes || [];
+  const accuracyScore = preview.accuracyScore !== undefined ? preview.accuracyScore : 99;
+  const totalPages = preview.totalPages || 1;
+  const institutesCount = preview.institutesCount !== undefined ? preview.institutesCount : institutes.length;
+  const totalBranchesCount = preview.totalBranchesCount || 0;
+  const academicYear = file.academicYear || '2026-27';
+  const pdfType = file.pdfType || 'CAP1';
+  const examType = file.examType || 'mht_cet';
 
   const filteredInstitutes = institutes.filter(inst => {
     if (!searchFilter.trim()) return true;
