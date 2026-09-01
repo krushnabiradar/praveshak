@@ -6,7 +6,6 @@ dist
 .git
 .gitignore
 *.log
-*.pdf
 *.docx
 coverage
 .vscode

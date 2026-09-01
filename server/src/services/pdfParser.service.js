@@ -24,16 +24,64 @@ const fetchPdfBuffer = (url) => new Promise((resolve, reject) => {
   }).on('error', reject);
 });
 
+// Helper: resolve local or remote PDF path across Docker and workspace environments
+export const resolvePdfFilePath = (filePathOrUrl) => {
+  if (!filePathOrUrl || typeof filePathOrUrl !== 'string') return null;
+  if (filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://')) {
+    return filePathOrUrl;
+  }
+  if (fs.existsSync(filePathOrUrl)) return filePathOrUrl;
+
+  const base = path.basename(filePathOrUrl);
+  const candidates = [
+    filePathOrUrl.startsWith('/uploads/') ? path.resolve(__dirname, '../../uploads', filePathOrUrl.replace(/^\/uploads\//, '')) : null,
+    path.resolve(__dirname, '../../uploads', base),
+    path.resolve(process.cwd(), 'server/uploads', base),
+    path.resolve(process.cwd(), 'uploads', base),
+    path.resolve(process.cwd(), base),
+    path.resolve(__dirname, '../../../', base),
+  ];
+
+  // Check if filename contains 2026 or 2025 CAP keywords
+  const lower = base.toLowerCase();
+  if (lower.includes('2026') || lower.includes('26')) {
+    if (lower.includes('seat') || lower.includes('matrix')) {
+      candidates.push(path.resolve(process.cwd(), '2026SeatMatrix.pdf'), path.resolve(__dirname, '../../../2026SeatMatrix.pdf'));
+    } else if (lower.includes('cap1') || lower.includes('r1')) {
+      candidates.push(path.resolve(process.cwd(), '2026ENGG_CAP1_MH_CutOff.pdf'), path.resolve(__dirname, '../../../2026ENGG_CAP1_MH_CutOff.pdf'));
+    } else if (lower.includes('cap2') || lower.includes('r2')) {
+      candidates.push(path.resolve(process.cwd(), '2026ENGG_CAP2_MH_CutOff.pdf'), path.resolve(__dirname, '../../../2026ENGG_CAP2_MH_CutOff.pdf'));
+    } else if (lower.includes('cap3') || lower.includes('r3')) {
+      candidates.push(path.resolve(process.cwd(), '2026ENGG_CAP3_MH_CutOff.pdf'), path.resolve(__dirname, '../../../2026ENGG_CAP3_MH_CutOff.pdf'));
+    }
+  } else if (lower.includes('2025') || lower.includes('25')) {
+    if (lower.includes('seat') || lower.includes('matrix')) {
+      candidates.push(path.resolve(process.cwd(), '2025SeatMatrix.pdf'), path.resolve(__dirname, '../../../2025SeatMatrix.pdf'));
+    } else if (lower.includes('cap1') || lower.includes('r1')) {
+      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP1_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP1_CutOff.pdf'));
+    } else if (lower.includes('cap2') || lower.includes('r2')) {
+      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP2_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP2_CutOff.pdf'));
+    } else if (lower.includes('cap3') || lower.includes('r3')) {
+      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP3_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP3_CutOff.pdf'));
+    } else if (lower.includes('cap4') || lower.includes('r4')) {
+      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP4_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP4_CutOff.pdf'));
+    }
+  }
+
+  for (const c of candidates) {
+    if (c && fs.existsSync(c)) return c;
+  }
+  return filePathOrUrl;
+};
+
 // Helper: get PDF buffer from either a URL or a local file path
 const getPdfBuffer = async (filePathOrUrl) => {
-  if (filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://')) {
-    return await fetchPdfBuffer(filePathOrUrl);
+  const resolved = resolvePdfFilePath(filePathOrUrl);
+  if (resolved.startsWith('http://') || resolved.startsWith('https://')) {
+    return await fetchPdfBuffer(resolved);
   }
-  if (filePathOrUrl.startsWith('/uploads/')) {
-    const localPath = path.resolve(__dirname, '../../uploads', filePathOrUrl.replace(/^\/uploads\//, ''));
-    if (fs.existsSync(localPath)) {
-      return fs.readFileSync(localPath);
-    }
+  if (fs.existsSync(resolved)) {
+    return fs.readFileSync(resolved);
   }
   return fs.readFileSync(filePathOrUrl);
 };

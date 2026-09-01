@@ -3,10 +3,27 @@ import { College } from '../models/College.js';
 import { ChoiceList } from '../models/ChoiceList.js';
 import { CounselorBooking } from '../models/CounselorBooking.js';
 import { PdfDocument } from '../models/PdfDocument.js';
-import { PdfParserService } from '../services/pdfParser.service.js';
+import { PdfParserService, resolvePdfFilePath } from '../services/pdfParser.service.js';
 import { cloudinary } from '../config/cloudinary.js';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const resolvePdfDocPath = (doc) => {
+  if (!doc) return null;
+  const rawPath = doc.filePath || doc.fileUrl || '';
+  if (rawPath.startsWith('http://') || rawPath.startsWith('https://')) {
+    return rawPath;
+  }
+  const resolved = resolvePdfFilePath(rawPath);
+  if (resolved && (resolved.startsWith('http') || fs.existsSync(resolved))) {
+    return resolved;
+  }
+  return null;
+};
 
 export const getAdminStats = async (req, res) => {
   try {
@@ -310,13 +327,13 @@ export const previewStoredPdf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'PDF record not found.' });
     }
 
-    const isUrl = doc.filePath?.startsWith('http');
-    if (!doc.filePath || (!isUrl && !fs.existsSync(doc.filePath))) {
+    const resolvedPath = resolvePdfDocPath(doc);
+    if (!resolvedPath) {
       return res.status(404).json({ success: false, message: 'PDF file is missing on storage.' });
     }
 
     const previewData = await PdfParserService.previewPdf(
-      doc.filePath,
+      resolvedPath,
       doc.academicYear,
       doc.pdfType,
       doc.roundKey,
@@ -330,8 +347,8 @@ export const previewStoredPdf = async (req, res) => {
         id: doc._id,
         filename: doc.filename,
         originalName: doc.originalName,
-        filePath: doc.filePath,
-        fileUrl: doc.fileUrl,
+        filePath: resolvedPath,
+        fileUrl: doc.fileUrl || resolvedPath,
         academicYear: doc.academicYear,
         pdfType: doc.pdfType,
         roundKey: doc.roundKey,
@@ -350,13 +367,14 @@ export const commitPdf = async (req, res) => {
   try {
     const { filePath, academicYear = '2025-26', pdfType = 'CAP1', roundKey = 'r1', examType = 'mht_cet', originalName, filename, title } = req.body;
 
-    const isUrl = filePath?.startsWith('http');
-    if (!filePath || (!isUrl && !fs.existsSync(filePath))) {
+    const resolvedPath = resolvePdfFilePath(filePath);
+    const isUrl = resolvedPath?.startsWith('http');
+    if (!resolvedPath || (!isUrl && !fs.existsSync(resolvedPath))) {
       return res.status(400).json({ success: false, message: 'Invalid or missing file path/URL to commit.' });
     }
 
     const parseResult = await PdfParserService.parseAndSyncPdf(
-      filePath,
+      resolvedPath,
       academicYear,
       pdfType,
       roundKey,

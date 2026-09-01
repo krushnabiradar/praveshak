@@ -37,6 +37,9 @@ COPY --from=builder /app/dist ./dist
 # Copy backend server files
 COPY server ./server
 
+# Copy official cutoff and seat matrix PDFs into storage
+COPY *.pdf ./
+
 # Ensure uploads directory exists
 RUN mkdir -p server/uploads
 
