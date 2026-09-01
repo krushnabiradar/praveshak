@@ -99,8 +99,8 @@ export default function Navbar({
               onClick={handleLogoClick}
               className="flex items-center gap-2.5 group shrink-0 text-left cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-xl bg-linear-to-br from-primary to-primary/80 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
-                <Compass className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-card border border-border flex items-center justify-center p-0.5 overflow-hidden shadow-xs group-hover:scale-105 transition-transform">
+                <img src="/favicon.png" alt="Praveshak Emblem" className="w-full h-full object-contain rounded-lg" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">

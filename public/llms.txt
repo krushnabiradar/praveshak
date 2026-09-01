@@ -1,0 +1,30 @@
+# Praveshak — Maharashtra Engineering Admissions & CAP Counseling Intelligence
+
+> Praveshak (https://praveshak.in) is Maharashtra's premier AI-powered engineering admissions intelligence platform and DTE CAP option form sequencer.
+
+## Overview
+Praveshak models officially published State Common Entrance Test Cell (CET Cell), Maharashtra State cutoff datasets across 380+ engineering institutions and 2,100+ DTE choice codes across all 36 districts.
+
+## Core Capabilities
+- **Exact Cutoff Predictor**: Evaluates student MHT-CET / JEE Main percentiles and category reservation quotas (OPEN, OBC, EWS, TFWS, SC, ST, VJ/DT, NT1/2/3, PWD, DEF) against multi-year historical rounds (2024-25, 2025-26, 2026-27).
+- **AI Option Form Auto-Balancer**: Generates a mathematically balanced 300-choice DTE Option Form adhering to the Golden Ratio (20% Dream Reach • 50% Realistic Target • 30% Guaranteed Safety Backups).
+- **Rule 9 Auto-Freeze Protection**: Enforces safety safeguards preventing students from accidentally losing Round 2/3 Betterment opportunities by placing a low-cutoff safety college at Preference #1.
+- **TFWS Supernumerary Optimization**: Automatically pairs Tuition Fee Waiver Scheme choice codes (`...T`) ahead of general seats for eligible candidates (family income < ₹8 LPA) for zero-tuition fees.
+- **ARC Scrutiny Document Vault**: Automated verification checklist for Non-Creamy Layer, EWS Tahsildar eligibility, Caste Validity, and Income certificates to avoid scrutiny center rejections.
+
+## Universities & Regions Covered
+- Savitribai Phule Pune University (SPPU / Pune, PCMC, Nashik, Ahmednagar)
+- University of Mumbai (MU / Mumbai, Thane, Navi Mumbai, Raigad, Palghar)
+- Dr. Babasaheb Ambedkar Technological University (DBATU / State-wide)
+- Dr. Babasaheb Ambedkar Marathwada University (DBAMU / Chhatrapati Sambhajinagar)
+- Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU / Nagpur)
+- Shivaji University Kolhapur (SUK / Kolhapur, Sangli, Satara)
+- Sant Gadge Baba Amravati University (SGBAU / Amravati, Akola)
+- Kavayitri Bahinabai Chaudhari North Maharashtra University (KBCNMU / Jalgaon, Dhule)
+- Swami Ramanand Teerth Marathwada University (SRTMUN / Nanded, Latur)
+- Punyashlok Ahilyadevi Holkar Solapur University (PAHSU / Solapur)
+- Gondwana University (GUG / Chandrapur, Gadchiroli)
+
+## Key Technical Facts
+- State Quotas Modeled: Home University (HU - 70%), Other Than Home University (OHU - 30%), State Level (SL / Autonomous 100%), All India (AI via JEE Main 15%).
+- Official DTE Choice Code Structure: 9-digit code (e.g. 617524510 = College Code 6175 [PICT], Course 245 [Computer Engg], Shift 1, Shift & Quota 0/T).

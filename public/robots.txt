@@ -1,0 +1,36 @@
+# Robots.txt for Praveshak — Maharashtra Engineering Admissions & CAP Counseling Intelligence Platform
+User-agent: *
+Allow: /
+Disallow: /api/admin/
+Disallow: /api/counselor/
+Disallow: /admin/
+Disallow: /counselor/
+
+# Allow specific AI & LLM Search Crawlers for Generative Engine Optimization (GEO)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Sitemaps and AI Context
+Sitemap: https://praveshak.in/sitemap.xml
+Sitemap: https://praveshak.workhivehq.tech/sitemap.xml

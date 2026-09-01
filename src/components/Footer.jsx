@@ -17,8 +17,8 @@ export default function Footer({ onOpenCounselorModal, onLaunchAdminDashboard })
           {/* Col 1: Brand & Identity */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
-                <Compass className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-xl bg-card border border-border flex items-center justify-center p-0.5 overflow-hidden shadow-xs">
+                <img src="/favicon.png" alt="Praveshak" className="w-full h-full object-contain rounded-lg" />
               </div>
               <span className="text-xl font-bold tracking-tight font-display text-foreground">
                 Praveshak
