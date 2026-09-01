@@ -22,6 +22,18 @@ export const resolvePdfDocPath = (doc) => {
   if (resolved && (resolved.startsWith('http') || fs.existsSync(resolved))) {
     return resolved;
   }
+  if (doc.filename) {
+    const fromFilename = resolvePdfFilePath(doc.filename);
+    if (fromFilename && (fromFilename.startsWith('http') || fs.existsSync(fromFilename))) {
+      return fromFilename;
+    }
+  }
+  if (doc.originalName) {
+    const fromOriginal = resolvePdfFilePath(doc.originalName);
+    if (fromOriginal && (fromOriginal.startsWith('http') || fs.existsSync(fromOriginal))) {
+      return fromOriginal;
+    }
+  }
   return null;
 };
 

@@ -24,7 +24,7 @@ const fetchPdfBuffer = (url) => new Promise((resolve, reject) => {
   }).on('error', reject);
 });
 
-// Helper: resolve local or remote PDF path across Docker and workspace environments
+// Helper: dynamically resolve local or remote PDF path across any year, Docker, and workspace environments
 export const resolvePdfFilePath = (filePathOrUrl) => {
   if (!filePathOrUrl || typeof filePathOrUrl !== 'string') return null;
   if (filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://')) {
@@ -33,44 +33,41 @@ export const resolvePdfFilePath = (filePathOrUrl) => {
   if (fs.existsSync(filePathOrUrl)) return filePathOrUrl;
 
   const base = path.basename(filePathOrUrl);
-  const candidates = [
+  const cleanName = base.replace(/^[a-zA-Z0-9]+_[a-zA-Z0-9]+_\d+_/, '').toLowerCase();
+
+  const searchDirs = [
     filePathOrUrl.startsWith('/uploads/') ? path.resolve(__dirname, '../../uploads', filePathOrUrl.replace(/^\/uploads\//, '')) : null,
-    path.resolve(__dirname, '../../uploads', base),
-    path.resolve(process.cwd(), 'server/uploads', base),
-    path.resolve(process.cwd(), 'uploads', base),
-    path.resolve(process.cwd(), base),
-    path.resolve(__dirname, '../../../', base),
-  ];
+    path.resolve(__dirname, '../../uploads'),
+    path.resolve(process.cwd(), 'server/uploads'),
+    path.resolve(process.cwd(), 'uploads'),
+    path.resolve(process.cwd()),
+    path.resolve(__dirname, '../../../')
+  ].filter(Boolean);
 
-  // Check if filename contains 2026 or 2025 CAP keywords
-  const lower = base.toLowerCase();
-  if (lower.includes('2026') || lower.includes('26')) {
-    if (lower.includes('seat') || lower.includes('matrix')) {
-      candidates.push(path.resolve(process.cwd(), '2026SeatMatrix.pdf'), path.resolve(__dirname, '../../../2026SeatMatrix.pdf'));
-    } else if (lower.includes('cap1') || lower.includes('r1')) {
-      candidates.push(path.resolve(process.cwd(), '2026ENGG_CAP1_MH_CutOff.pdf'), path.resolve(__dirname, '../../../2026ENGG_CAP1_MH_CutOff.pdf'));
-    } else if (lower.includes('cap2') || lower.includes('r2')) {
-      candidates.push(path.resolve(process.cwd(), '2026ENGG_CAP2_MH_CutOff.pdf'), path.resolve(__dirname, '../../../2026ENGG_CAP2_MH_CutOff.pdf'));
-    } else if (lower.includes('cap3') || lower.includes('r3')) {
-      candidates.push(path.resolve(process.cwd(), '2026ENGG_CAP3_MH_CutOff.pdf'), path.resolve(__dirname, '../../../2026ENGG_CAP3_MH_CutOff.pdf'));
-    }
-  } else if (lower.includes('2025') || lower.includes('25')) {
-    if (lower.includes('seat') || lower.includes('matrix')) {
-      candidates.push(path.resolve(process.cwd(), '2025SeatMatrix.pdf'), path.resolve(__dirname, '../../../2025SeatMatrix.pdf'));
-    } else if (lower.includes('cap1') || lower.includes('r1')) {
-      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP1_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP1_CutOff.pdf'));
-    } else if (lower.includes('cap2') || lower.includes('r2')) {
-      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP2_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP2_CutOff.pdf'));
-    } else if (lower.includes('cap3') || lower.includes('r3')) {
-      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP3_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP3_CutOff.pdf'));
-    } else if (lower.includes('cap4') || lower.includes('r4')) {
-      candidates.push(path.resolve(process.cwd(), '2025ENGG_CAP4_CutOff.pdf'), path.resolve(__dirname, '../../../2025ENGG_CAP4_CutOff.pdf'));
+  // 1. Direct candidate paths
+  for (const dir of searchDirs) {
+    const directPath = path.extname(dir) ? dir : path.join(dir, base);
+    if (fs.existsSync(directPath)) return directPath;
+  }
+
+  // 2. Dynamic directory scan (matches any year or uploaded file by name without hardcoding)
+  for (const dir of searchDirs) {
+    if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
+      try {
+        const files = fs.readdirSync(dir);
+        for (const file of files) {
+          if (!file.toLowerCase().endsWith('.pdf')) continue;
+          const lowerFile = file.toLowerCase();
+          if (lowerFile === base.toLowerCase() || lowerFile.includes(cleanName) || cleanName.includes(lowerFile)) {
+            return path.join(dir, file);
+          }
+        }
+      } catch {
+        // Skip unreadable directories
+      }
     }
   }
 
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
   return filePathOrUrl;
 };
 
