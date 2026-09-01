@@ -26,6 +26,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust proxy for Easypanel/Traefik reverse proxy (fixes express-rate-limit X-Forwarded-For validation)
+app.set('trust proxy', 1);
+
 // Security & Parsing Middlewares with Dynamic CORS for Render & Localhost
 const allowedOrigins = [
   'http://localhost:5173',

@@ -9,6 +9,7 @@ export const apiLimiter = rateLimit({
   max: 600,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: {
     success: false,
     message: 'Too many requests from this IP address, please try again in 15 minutes.'
@@ -24,6 +25,7 @@ export const authLimiter = rateLimit({
   max: 25,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: {
     success: false,
     message: 'Too many login or registration attempts. Please wait 15 minutes before trying again.'
@@ -39,6 +41,7 @@ export const paymentLimiter = rateLimit({
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: {
     success: false,
     message: 'Too many payment requests generated. Please try again in 15 minutes.'
@@ -54,6 +57,7 @@ export const bookingLimiter = rateLimit({
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: {
     success: false,
     message: 'Too many strategy call requests submitted. Please wait 15 minutes before booking again.'
