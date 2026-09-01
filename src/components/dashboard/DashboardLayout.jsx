@@ -415,6 +415,7 @@ export default function DashboardLayout({
             <ChoiceListBuilderTab
               studentProfile={studentProfile}
               choiceList={choiceList}
+              isPremium={isPremium}
               onReorderChoiceList={onReorderChoiceList}
               onRemoveFromChoiceList={onRemoveFromChoiceList}
               onOpenAuditModal={() => {
