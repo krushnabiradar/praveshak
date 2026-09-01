@@ -6,11 +6,9 @@ const getApiBaseUrl = () => {
     // Ensure it ends with /api
     return url.endsWith('/api') ? url : `${url}/api`;
   }
+  // In production browser, use relative /api (talks to current domain's backend)
   if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      return 'https://server-132c.onrender.com/api';
-    }
+    return '/api';
   }
   return 'http://localhost:5000/api';
 };
