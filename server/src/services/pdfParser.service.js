@@ -30,7 +30,7 @@ export const resolvePdfFilePath = (filePathOrUrl) => {
   if (filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://')) {
     return filePathOrUrl;
   }
-  if (fs.existsSync(filePathOrUrl)) return filePathOrUrl;
+  if (fs.existsSync(filePathOrUrl)) return path.resolve(filePathOrUrl);
 
   const base = path.basename(filePathOrUrl);
   const cleanName = base.replace(/^[a-zA-Z0-9]+_[a-zA-Z0-9]+_\d+_/, '').toLowerCase();
@@ -47,7 +47,7 @@ export const resolvePdfFilePath = (filePathOrUrl) => {
   // 1. Direct candidate paths
   for (const dir of searchDirs) {
     const directPath = path.extname(dir) ? dir : path.join(dir, base);
-    if (fs.existsSync(directPath)) return directPath;
+    if (fs.existsSync(directPath)) return path.resolve(directPath);
   }
 
   // 2. Dynamic directory scan (matches any year or uploaded file by name without hardcoding)
@@ -59,7 +59,7 @@ export const resolvePdfFilePath = (filePathOrUrl) => {
           if (!file.toLowerCase().endsWith('.pdf')) continue;
           const lowerFile = file.toLowerCase();
           if (lowerFile === base.toLowerCase() || lowerFile.includes(cleanName) || cleanName.includes(lowerFile)) {
-            return path.join(dir, file);
+            return path.resolve(dir, file);
           }
         }
       } catch {
@@ -68,7 +68,7 @@ export const resolvePdfFilePath = (filePathOrUrl) => {
     }
   }
 
-  return filePathOrUrl;
+  return path.resolve(filePathOrUrl);
 };
 
 // Helper: get PDF buffer from either a URL or a local file path

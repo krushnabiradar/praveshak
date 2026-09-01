@@ -70,10 +70,16 @@ app.get(['/app/server/uploads/:filename', '/app/uploads/:filename'], (req, res) 
 app.get('/uploads/:filename', (req, res, next) => {
   const filename = req.params.filename;
   const resolved = resolvePdfFilePath(filename);
-  if (resolved && fs.existsSync(resolved) && !fs.statSync(resolved).isDirectory()) {
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline');
-    return res.sendFile(resolved);
+  if (resolved) {
+    if (resolved.startsWith('http://') || resolved.startsWith('https://')) {
+      return res.redirect(resolved);
+    }
+    const absPath = path.resolve(resolved);
+    if (fs.existsSync(absPath) && !fs.statSync(absPath).isDirectory()) {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline');
+      return res.sendFile(absPath);
+    }
   }
   next();
 });
