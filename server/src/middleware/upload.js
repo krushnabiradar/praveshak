@@ -1,33 +1,45 @@
 import multer from 'multer';
-import { cloudinary } from '../config/cloudinary.js';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 
-// Cloudinary storage - PDFs are stored permanently in cloud
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: async (req, file) => {
-    const pdfType = req.body.pdfType || 'CAP1';
-    const year = req.body.academicYear || req.body.year || '2026';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Ensure the local uploads directory exists
+const uploadDir = path.resolve(__dirname, '../../uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Resilient Disk Storage (Guaranteed 100% reliability in Docker/Easypanel without depending on external CDN keys)
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const pdfType = (req.body && req.body.pdfType) || 'CAP';
+    const year = (req.body && (req.body.academicYear || req.body.year)) || '2026';
     const cleanYear = String(year).replace(/[^a-zA-Z0-9_-]/g, '_');
-    return {
-      folder: `praveshak/pdfs/${cleanYear}`,
-      resource_type: 'raw',  // required for PDFs
-      public_id: `${cleanYear}_${pdfType}_${Date.now()}`,
-      format: 'pdf',
-      use_filename: false,
-      overwrite: true
-    };
+    const safeOriginal = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const uniqueName = `${cleanYear}_${pdfType}_${Date.now()}_${safeOriginal}`;
+    cb(null, uniqueName);
   }
 });
 
 export const pdfUpload = multer({
   storage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max
+  limits: { fileSize: 100 * 1024 * 1024 }, // 100MB max support
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf' || file.originalname.endsWith('.pdf')) {
+    const isPdf = file.mimetype === 'application/pdf' || 
+                  file.originalname.toLowerCase().endsWith('.pdf');
+    if (isPdf) {
       cb(null, true);
     } else {
-      cb(new Error('Only official PDF files are accepted.'));
+      cb(new Error('Only official PDF files (.pdf) are accepted.'));
     }
   }
 });

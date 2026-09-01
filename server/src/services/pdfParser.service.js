@@ -7,6 +7,12 @@ import { College } from '../models/College.js';
 const require = createRequire(import.meta.url);
 const { PDFParse } = require('pdf-parse');
 
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 // Helper: fetch PDF buffer from a URL (Cloudinary CDN or any HTTPS URL)
 const fetchPdfBuffer = (url) => new Promise((resolve, reject) => {
   const protocol = url.startsWith('https') ? https : http;
@@ -22,6 +28,12 @@ const fetchPdfBuffer = (url) => new Promise((resolve, reject) => {
 const getPdfBuffer = async (filePathOrUrl) => {
   if (filePathOrUrl.startsWith('http://') || filePathOrUrl.startsWith('https://')) {
     return await fetchPdfBuffer(filePathOrUrl);
+  }
+  if (filePathOrUrl.startsWith('/uploads/')) {
+    const localPath = path.resolve(__dirname, '../../uploads', filePathOrUrl.replace(/^\/uploads\//, ''));
+    if (fs.existsSync(localPath)) {
+      return fs.readFileSync(localPath);
+    }
   }
   return fs.readFileSync(filePathOrUrl);
 };
