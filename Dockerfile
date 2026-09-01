@@ -8,7 +8,7 @@ COPY package*.json ./
 COPY server/package*.json ./server/
 
 # Install all dependencies (including devDependencies for Vite)
-RUN npm ci
+RUN npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
 # Copy source files
 COPY . .
@@ -29,7 +29,7 @@ COPY package*.json ./
 COPY server/package*.json ./server/
 
 # Install only production dependencies
-RUN npm ci --omit=dev && npm --prefix server ci --omit=dev
+RUN npm install --omit=dev --legacy-peer-deps && npm --prefix server install --omit=dev --legacy-peer-deps
 
 # Copy built frontend assets
 COPY --from=builder /app/dist ./dist
