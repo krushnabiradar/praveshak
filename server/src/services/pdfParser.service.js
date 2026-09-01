@@ -131,7 +131,7 @@ const COL_TO_CATEGORY = {
   LSEBCO:    'SEBC_L_O', LSBCO:'SBC_L_O',
 
   // ── Special / Horizontal Quotas (no H/O/S split — statewide merit lists) ───
-  TFWS:      'TFWS',    EWS:    'EWS',     ORPHAN:  'ORPHAN',  MI:      'MI',
+  TFWS:      'TFWS',    EWS:    'EWS',     ORPHAN:  'ORPHAN',  ORPHANI: 'ORPHAN', ORPHAN1: 'ORPHAN', ORPHAN2: 'ORPHAN', ORPHANS: 'ORPHAN', ORPHANH: 'ORPHAN', ORPHANO: 'ORPHAN', MI: 'MI',
   PWDOPENS:  'PWD',     PWDOBCS: 'PWD',   PWDRSCS: 'PWD',    PWDSCS:  'PWD',   PWDSTS:  'PWD',
   PWDOPENH:  'PWD',     PWDOBCH: 'PWD',   PWDOPENO: 'PWD',   PWDOBCO: 'PWD',
   PWDSCH:    'PWD',     PWDSTH:  'PWD',   PWDSCO:  'PWD',    PWDSTO:  'PWD',
@@ -554,11 +554,12 @@ export class PdfParserService {
     let colHeaders = [];      // column names for current branch block
     let percentileIdx = 0;   // position into colHeaders
     let inHeaderBlock = false;
+    let currentStage = 'I';
 
     // Regex patterns (preserves exact 4-5 digit institute code & 9-10 char choice code)
     const instRe        = /^(\d{4,5})\s*-\s*(.+)/;
     const choiceRe      = /^(\d{9,10}[A-Za-z]?)\s*-\s*(.+)/;
-    const headerTokenRe = /\b(G[A-Z0-9]+|L[A-Z0-9]+|PWD[A-Z0-9]*|DEF[A-Z0-9]*|TFWS|EWS|ORPHAN|MI)\b/;
+    const headerTokenRe = /\b(G[A-Z0-9]+|L[A-Z0-9]+|PWD[A-Z0-9]*|DEF[A-Z0-9]*|TFWS|EWS|ORPHAN[A-Z0-9]*|MI)\b/;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
@@ -596,6 +597,7 @@ export class PdfParserService {
         colHeaders = [];
         percentileIdx = 0;
         inHeaderBlock = false;
+        currentStage = 'I';
         continue;
       }
 
@@ -623,6 +625,7 @@ export class PdfParserService {
         colHeaders = [];
         percentileIdx = 0;
         inHeaderBlock = false;
+        currentStage = 'I';
         continue;
       }
 
@@ -644,11 +647,12 @@ export class PdfParserService {
         }
         inHeaderBlock = true;
         percentileIdx = 0;
+        currentStage = 'I';
         continue;
       }
 
       // If we are in a header block and encounter a dangling single 'S' or standalone category on its own line
-      if (inHeaderBlock && currentBranch && (line === 'S' || line === 'EWS' || line === 'ORPHAN' || line === 'TFWS')) {
+      if (inHeaderBlock && currentBranch && (line === 'S' || line === 'EWS' || line.startsWith('ORPHAN') || line === 'TFWS')) {
         if (line === 'S' && colHeaders.length > 0) {
           colHeaders[colHeaders.length - 1] += 'S';
         } else {
@@ -658,8 +662,20 @@ export class PdfParserService {
       }
 
       // Stage lines end the header block and start the data ranks/percentiles
-      if (line.startsWith('Stage') || line.match(/^I{1,3}\s+\d+/) || line.match(/^\d{4,6}$/)) {
+      const stageMatch = line.match(/^(?:Stage\s+)?(VII|VIII|VI|IV|V|III|II|I)\b/i);
+      if (stageMatch || line.startsWith('Stage') || line.match(/^I{1,3}\s+\d+/) || line.match(/^\d{4,6}$/)) {
         inHeaderBlock = false;
+        if (stageMatch) {
+          currentStage = stageMatch[1].toUpperCase();
+          if (currentStage === 'VII' || currentStage === 'VIII') {
+            const orphanIdx = colHeaders.findIndex(c => c.startsWith('ORPHAN'));
+            if (orphanIdx !== -1) {
+              percentileIdx = orphanIdx;
+            }
+          } else if (currentStage === 'I') {
+            percentileIdx = 0;
+          }
+        }
         continue;
       }
 
@@ -668,6 +684,11 @@ export class PdfParserService {
       if (pctsOnLine.length > 0 && currentBranch && colHeaders.length > 0) {
         inHeaderBlock = false;
         for (const pct of pctsOnLine) {
+          // If in Stage I, skip ORPHAN column position since Orphan allotments only happen in Stage VII/VIII
+          if (percentileIdx < colHeaders.length && colHeaders[percentileIdx].startsWith('ORPHAN') && currentStage !== 'VII' && currentStage !== 'VIII') {
+            percentileIdx++;
+          }
+
           if (percentileIdx < colHeaders.length) {
             const colName = colHeaders[percentileIdx];
             const category = COL_TO_CATEGORY[colName];
