@@ -186,7 +186,7 @@ export default function PdfParserPreviewModal({
               
               {file.fileUrl && (
                 <a
-                  href={`http://localhost:5000${file.fileUrl}`}
+                  href={file.fileUrl.startsWith('http') ? file.fileUrl : file.fileUrl.startsWith('/') ? file.fileUrl : `/uploads/${file.fileUrl}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 text-primary hover:underline text-[11px]"
@@ -200,7 +200,7 @@ export default function PdfParserPreviewModal({
             <div className="flex-1 relative bg-slate-900/10 min-h-0">
               {file.fileUrl ? (
                 <iframe
-                  src={`http://localhost:5000${file.fileUrl}#toolbar=1`}
+                  src={`${file.fileUrl.startsWith('http') ? file.fileUrl : file.fileUrl.startsWith('/') ? file.fileUrl : `/uploads/${file.fileUrl}`}#toolbar=1`}
                   className="w-full h-full border-0"
                   title="PDF Stream Preview"
                 />

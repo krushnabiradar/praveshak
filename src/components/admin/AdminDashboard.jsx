@@ -914,7 +914,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                         <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
                           {doc.fileUrl && (
                             <a
-                              href={`http://localhost:5000${doc.fileUrl}`}
+                              href={doc.fileUrl.startsWith('http') ? doc.fileUrl : doc.fileUrl.startsWith('/') ? doc.fileUrl : `/uploads/${doc.fileUrl}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
@@ -1040,7 +1040,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                                   </button>
                                   {doc.fileUrl && (
                                     <a
-                                      href={`http://localhost:5000${doc.fileUrl}`}
+                                      href={doc.fileUrl.startsWith('http') ? doc.fileUrl : doc.fileUrl.startsWith('/') ? doc.fileUrl : `/uploads/${doc.fileUrl}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all"

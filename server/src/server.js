@@ -17,6 +17,7 @@ import counselorRoutes from './routes/counselor.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import bookingRoutes from './routes/booking.routes.js';
 import paymentRoutes from './routes/payment.routes.js';
+import { resolvePdfFilePath } from './services/pdfParser.service.js';
 
 import { apiLimiter } from './middleware/rateLimiter.js';
 
@@ -61,11 +62,23 @@ app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// Apply General Rate Limiter to all /api routes
-app.use('/api', apiLimiter);
+// Dynamic PDF Stream Fallback & Static Serving
+app.get('/uploads/:filename', (req, res, next) => {
+  const filename = req.params.filename;
+  const resolved = resolvePdfFilePath(filename);
+  if (resolved && fs.existsSync(resolved) && !fs.statSync(resolved).isDirectory()) {
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline');
+    return res.sendFile(resolved);
+  }
+  next();
+});
 
 // Serve Uploaded PDFs Statically
 app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
+
+// Apply General Rate Limiter to all /api routes
+app.use('/api', apiLimiter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
