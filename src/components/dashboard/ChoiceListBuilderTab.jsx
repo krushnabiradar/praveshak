@@ -138,7 +138,6 @@ export default function ChoiceListBuilderTab({
   const filledCount = choiceList.length;
   const remainingCount = Math.max(0, MAX_CHOICES - filledCount);
   const capacityPercent = Math.min(100, Math.round((filledCount / MAX_CHOICES) * 100));
-  const capacityPercent = Math.min(100, Math.round((filledCount / MAX_CHOICES) * 100));
 
   const effectivePercentile = parseFloat(
     studentProfile?.admissionType === 'direct_second_year' 
