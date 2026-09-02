@@ -209,7 +209,7 @@ export default function DashboardLayout({
               className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-primary text-white font-extrabold text-[11px] shadow-sm hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-yellow-200" />
-              <span>VIP Mentorship (₹6,999)</span>
+              <span>VIP Mentorship (₹4,999)</span>
             </button>
             <button
               type="button"
@@ -227,7 +227,7 @@ export default function DashboardLayout({
             <p className="font-extrabold text-foreground text-xs">Upgrade to Full Mentorship</p>
           </div>
           <p className="text-[10px] text-muted-foreground leading-relaxed">
-            Pay only <strong>₹4,500 difference</strong> (₹2,499 credited). Counselors file DTE form on your behalf & track spot rounds.
+            Pay only <strong>₹2,500 difference</strong> (₹2,499 credited). Counselors file DTE form on your behalf & track spot rounds.
           </p>
           <button
             type="button"
@@ -235,7 +235,7 @@ export default function DashboardLayout({
             className="w-full py-2 px-3 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px] shadow-sm hover:bg-emerald-700 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Crown className="w-3.5 h-3.5 text-yellow-200" />
-            <span>Pay Difference (₹4,500)</span>
+            <span>Pay Difference (₹2,500)</span>
           </button>
         </div>
       ) : null}
@@ -327,8 +327,8 @@ export default function DashboardLayout({
                   className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-primary text-white font-extrabold text-xs shadow-md hover:opacity-95 flex items-center gap-1.5 cursor-pointer animate-pulse"
                 >
                   <Crown className="w-3.5 h-3.5 text-yellow-200" />
-                  <span className="hidden sm:inline">VIP Mentorship (₹6,999)</span>
-                  <span className="sm:hidden">VIP (₹6,999)</span>
+                  <span className="hidden sm:inline">VIP Mentorship (₹4,999)</span>
+                  <span className="sm:hidden">VIP (₹4,999)</span>
                 </button>
               </div>
             ) : studentProfile.planTier !== 'mentorship' ? (
@@ -336,11 +336,11 @@ export default function DashboardLayout({
                 type="button"
                 onClick={() => openUpgradeModal('mentorship')}
                 className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-primary text-white font-extrabold text-xs shadow-md hover:opacity-95 flex items-center gap-1.5 cursor-pointer"
-                title="Upgrade to Full Mentorship by paying ₹4,500 difference"
+                title="Upgrade to Full Mentorship by paying ₹2,500 difference"
               >
                 <Crown className="w-3.5 h-3.5 text-yellow-300" />
-                <span className="hidden sm:inline">Upgrade to VIP Mentorship (Pay Diff ₹4,500)</span>
-                <span className="sm:hidden">VIP Upgrade (₹4,500)</span>
+                <span className="hidden sm:inline">Upgrade to VIP Mentorship (Pay Diff ₹2,500)</span>
+                <span className="sm:hidden">VIP Upgrade (₹2,500)</span>
               </button>
             ) : (
               <span className="px-3 py-1 rounded-xl bg-success/15 border border-success/30 text-success text-xs font-extrabold flex items-center gap-1.5">

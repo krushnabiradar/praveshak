@@ -251,7 +251,7 @@ export default function DocumentVaultTab({ studentProfile, onOpenUpgradeModal })
           >
             <Crown className="w-4 h-4 text-yellow-300" />
             <span>
-              {isCounselorAssisted ? 'Upgrade to Full Mentorship (Pay Diff ₹4,500)' : 'Upgrade to VIP Mentorship (₹6,999)'}
+              {isCounselorAssisted ? 'Upgrade to Full Mentorship (Pay Diff ₹2,500)' : 'Upgrade to VIP Mentorship (₹4,999)'}
             </span>
           </button>
         </div>

@@ -1587,7 +1587,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                                 {s.isPremium ? (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success/15 text-success text-[10px] font-extrabold border border-success/30">
                                     <BadgeCheck className="w-3.5 h-3.5" />
-                                    <span>Paid ({s.planTier === 'mentorship' ? '₹6,999 VIP' : '₹2,499'})</span>
+                                    <span>Paid ({s.planTier === 'mentorship' ? '₹4,999 VIP' : '₹2,499'})</span>
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground text-[10px] font-bold">
