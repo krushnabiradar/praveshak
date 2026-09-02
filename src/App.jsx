@@ -190,7 +190,7 @@ export default function App() {
   // Prevent flash of landing page while verifying session cookie
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center space-y-4 font-sans selection:bg-primary/20">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center space-y-4 font-sans">
         <div className="relative flex items-center justify-center">
           <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center animate-pulse shadow-sm">
             <div className="w-6 h-6 border-3 border-primary border-t-transparent rounded-full animate-spin" />
@@ -401,7 +401,7 @@ export default function App() {
 
   // Otherwise render Public Landing Page
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       
       {/* Unified Navigation with integrated top announcement bar */}
       <Navbar 

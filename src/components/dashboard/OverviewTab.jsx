@@ -4,7 +4,6 @@ import {
   TrendingUp,
   ShieldCheck,
   FileSpreadsheet,
-  PhoneCall,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -147,26 +146,16 @@ export default function OverviewTab({
           </div>
 
           {/* Step 2 */}
-          <div className={`p-3 rounded-xl border flex items-start gap-2.5 ${
-            studentProfile?.assignedCounselor 
-              ? 'bg-emerald-500/10 border-emerald-500/30' 
-              : 'bg-primary/5 border-primary/20'
-          }`}>
-            <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-              studentProfile?.assignedCounselor 
-                ? 'bg-emerald-500 text-white' 
-                : 'bg-primary text-white animate-pulse'
-            }`}>
-              <PhoneCall className="w-3.5 h-3.5" />
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5">
+            <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <Compass className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="font-bold text-foreground text-xs">
-                {studentProfile?.assignedCounselor ? '2. Counselor Assigned' : '2. Counselor Connecting'}
-              </p>
+              <p className="font-bold text-foreground text-xs">2. Target DNA Configured</p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                {studentProfile?.assignedCounselor?.name 
-                  ? `Assigned: ${studentProfile.assignedCounselor.name}` 
-                  : 'Connecting via WhatsApp / Call for CAP 1-3.'}
+                {studentProfile?.targetBranches?.[0] 
+                  ? `${studentProfile.targetBranches[0].replace('_', ' ')} • ${studentProfile?.targetUniversities?.[0] || 'SPPU'}`
+                  : 'Preferences & Regional DNA set.'}
               </p>
             </div>
           </div>
@@ -237,39 +226,23 @@ export default function OverviewTab({
           </div>
         </div>
 
-        {/* Metric 3: Assigned Counselor */}
+        {/* Metric 3: Option Form Preferences */}
         <div 
-          onClick={() => setActiveTab('counselor')}
+          onClick={() => setActiveTab('choice_builder')}
           className="bg-card rounded-2xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/40 transition-all cursor-pointer space-y-3"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground">Assigned Counselor</span>
-            <div className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-bold">
-              <PhoneCall className="w-4 h-4" />
+            <span className="text-xs font-bold text-muted-foreground">Option Form Sequence</span>
+            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
+              <FileSpreadsheet className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="text-sm font-bold text-foreground truncate">
-              {studentProfile?.assignedCounselor?.name 
-                ? studentProfile.assignedCounselor.name 
-                : Boolean(studentProfile?.isPremium) 
-                ? 'Assignment in Progress' 
-                : 'Not Assigned (Free)'}
+            <p className="text-2xl font-extrabold text-foreground">
+              {choiceList.length} <span className="text-xs font-normal text-muted-foreground">/ 300 Choices</span>
             </p>
-            <p className="text-[11px] font-bold mt-0.5 flex items-center gap-1">
-              {studentProfile?.assignedCounselor?.name ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                  <span className="text-success">Active & Ready</span>
-                </>
-              ) : Boolean(studentProfile?.isPremium) ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                  <span className="text-amber-500">Matching Specialist</span>
-                </>
-              ) : (
-                <span className="text-muted-foreground">Upgrade to Connect</span>
-              )}
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              {choiceList.length > 0 ? 'Preferences Locked & Synced' : 'Click to Auto-Generate from DNA'}
             </p>
           </div>
         </div>
@@ -418,11 +391,11 @@ export default function OverviewTab({
           </div>
 
           <button
-            onClick={() => setActiveTab('counselor')}
-            className="w-full py-2.5 px-3 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-bold text-xs border border-border flex items-center justify-center gap-2 cursor-pointer transition-all"
+            onClick={() => setActiveTab('choice_builder')}
+            className="w-full py-2.5 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs border border-primary/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
           >
-            <PhoneCall className="w-3.5 h-3.5 text-primary" />
-            <span>Discuss Timeline with Counselor</span>
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Open Option Form Builder</span>
           </button>
         </div>
 

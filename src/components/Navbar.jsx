@@ -22,7 +22,6 @@ export default function Navbar({
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [language, setLanguage] = useState('EN');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -112,7 +111,7 @@ export default function Navbar({
                   </span>
                 </div>
                 <p className="text-[10px] text-muted-foreground -mt-0.5 leading-none">
-                  {language === 'EN' ? 'Engineering Admissions Engine' : 'इंजिनिअरिंग प्रवेश सल्लागार'}
+                  Engineering Admissions Engine
                 </p>
               </div>
             </button>
@@ -129,56 +128,45 @@ export default function Navbar({
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-accent" />
-                <span>{language === 'EN' ? 'Predictor' : 'प्रिडिक्टर'}</span>
+                <span>Predictor</span>
               </button>
               <button 
                 type="button"
                 onClick={() => handleSectionClick('simulator')}
                 className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
               >
-                {language === 'EN' ? 'Option Form' : 'ऑप्शन फॉर्म'}
+                Option Form
               </button>
               <button 
                 type="button"
                 onClick={() => handleSectionClick('trends')}
                 className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
               >
-                {language === 'EN' ? 'Cutoffs' : 'कटऑफ्स'}
+                Cutoffs
               </button>
               <button 
                 type="button"
                 onClick={() => handleSectionClick('documents')}
                 className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
               >
-                {language === 'EN' ? 'Documents' : 'कागदपत्रे'}
+                Documents
               </button>
               <button 
                 type="button"
                 onClick={() => handleSectionClick('pricing')}
                 className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
               >
-                {language === 'EN' ? 'Pricing' : 'प्लॅन्स'}
+                Pricing
               </button>
             </nav>
 
             {/* Right Action buttons */}
             <div className="hidden lg:flex items-center gap-2 shrink-0">
-              
-              {/* Language Switcher */}
-              <button 
-                type="button"
-                onClick={() => setLanguage(l => l === 'EN' ? 'MR' : 'EN')}
-                className="px-2 py-1.5 text-[11px] font-bold rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border cursor-pointer"
-                title="Toggle Language"
-              >
-                {language === 'EN' ? '🇮🇳 मराठी' : '🇬🇧 EN'}
-              </button>
-
               {/* Sign In / Login Button */}
               <button
                 type="button"
                 onClick={() => onOpenAuthModal && onOpenAuthModal('student')}
-                className="px-3 py-1.5 text-xs font-bold rounded-xl text-foreground bg-secondary hover:bg-secondary/80 border border-border flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-bold rounded-xl text-foreground bg-secondary hover:bg-secondary/80 border border-border flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
               >
                 <LogIn className="w-3.5 h-3.5 text-primary" />
                 <span>Sign In</span>
@@ -188,10 +176,10 @@ export default function Navbar({
               <button 
                 type="button"
                 onClick={onOpenCounselorModal}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl text-white bg-primary hover:bg-primary/90 shadow-sm hover:shadow-glow transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-xl text-white bg-primary hover:bg-primary/90 shadow-sm hover:shadow-glow transition-all cursor-pointer"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
-                <span>{language === 'EN' ? 'Enroll & Book Call' : 'प्रवेश घ्या'}</span>
+                <span>Enroll & Book Call</span>
               </button>
             </div>
 

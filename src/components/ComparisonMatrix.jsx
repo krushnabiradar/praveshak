@@ -1,166 +1,141 @@
-
-import { Check, X, Sparkles } from 'lucide-react';
+import { Check, X, Sparkles, Shield, ArrowRight } from 'lucide-react';
 
 export default function ComparisonMatrix() {
-  const comparisonData = [
+  const pillars = [
     {
-      feature: 'Cost / Pricing',
-      diy: 'Free (but high risk of fatal errors)',
-      agent: '₹10,000 – ₹25,000+',
-      praveshak: '₹2,499 (Option Form) & ₹6,999 (Mentorship)',
-      highlight: true
+      title: 'Doing It Yourself',
+      subtitle: 'High Stress & Risk of Mistakes',
+      price: 'Free, but high risk',
+      badge: 'Manual Method',
+      badgeColor: 'bg-muted text-muted-foreground border-border',
+      features: [
+        { label: '600+ page PDF manual scanning', positive: false },
+        { label: 'High risk of Auto-Freeze on Option #1', positive: false },
+        { label: 'Confusing category codes (GOPENS, LOBCH)', positive: false },
+        { label: 'No cutoff drop intelligence for R2 / R3', positive: false },
+        { label: 'Zero human counselor review', positive: false }
+      ]
     },
     {
-      feature: 'Cutoff Data Source',
-      diy: 'Manual 600-page PDF searching',
-      agent: 'Personal memory / subjective guesswork',
-      praveshak: '1.8L+ Official CET Cell Cutoff rows parsed',
-      highlight: false
+      title: 'Offline Private Agents',
+      subtitle: 'Expensive & Commercial Bias',
+      price: '₹10,000 – ₹25,000+',
+      badge: 'Traditional Agents',
+      badgeColor: 'bg-destructive/10 text-destructive border-destructive/20',
+      features: [
+        { label: 'Exorbitant consultancy charges', positive: false },
+        { label: 'Subjective memory & guesswork', positive: false },
+        { label: 'Often pushes quota seats in private colleges', positive: false },
+        { label: 'No live simulation software', positive: false },
+        { label: 'Unverified counselor credentials', positive: false }
+      ]
     },
     {
-      feature: 'Category Code Mapping',
-      diy: 'Confusing (GOPENS, LOBCH, TFWS)',
-      agent: 'Often maps wrong category code',
-      praveshak: 'Exact DTE category code engine',
-      highlight: false
-    },
-    {
-      feature: 'Choice Order Optimization',
-      diy: 'Frequent Auto-Freeze errors',
-      agent: 'Generic template list',
-      praveshak: '3-Tier Safe/Moderate/Ambitious algorithm',
-      highlight: true
-    },
-    {
-      feature: 'Document Verification Alerts',
-      diy: 'None (ARC rejection surprise)',
-      agent: 'No automated expiry checks',
-      praveshak: 'Caste Validity & NCL validity tracker',
-      highlight: false
-    },
-    {
-      feature: 'Commercial Bias / Kickbacks',
-      diy: 'None',
-      agent: 'High (pushes quota in specific private colleges)',
-      praveshak: '100% Neutral & Unbiased Data',
-      highlight: true
-    },
-    {
-      feature: 'Human Counselor Review',
-      diy: 'None',
-      agent: 'Yes (unverified credentials)',
-      praveshak: 'Yes (Certified DTE-CAP Domain Experts)',
-      highlight: false
-    },
-    {
-      feature: 'Category Fee Concession (MahaDBT)',
-      diy: 'Manual research / easily miss schemes',
-      agent: 'No fee concession modeling',
-      praveshak: 'Automated 50–100% MahaDBT Fee & ROI Calculator',
-      highlight: true
-    },
-    {
-      feature: 'Audit Log & Timestamped Form',
-      diy: 'None',
-      agent: 'None',
-      praveshak: 'Official DTE Proforma & Verification Stamp',
-      highlight: false
+      title: 'Praveshak Platform',
+      subtitle: 'Official Data + Certified Experts',
+      price: 'Starting ₹2,499 (80% Less)',
+      badge: 'Recommended Smart Way',
+      badgeColor: 'bg-primary/15 text-primary border-primary/30 font-bold',
+      highlighted: true,
+      features: [
+        { label: '1.8L+ Official CET Cell cutoffs indexed', positive: true },
+        { label: 'Algorithmic Safe / Target / Ambitious tagging', positive: true },
+        { label: 'Choice order optimizer (prevents auto-freeze)', positive: true },
+        { label: 'Multi-round (CAP 1 to 3) drop prediction', positive: true },
+        { label: '1-on-1 strategy review with certified counselors', positive: true }
+      ]
     }
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-background relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-16 md:py-20 bg-background relative border-t border-border">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5 text-accent" />
-            <span>Why Praveshak is 80% Cheaper & 10x More Accurate</span>
+            <span>Smart Counseling vs Traditional Guesswork</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-            DIY vs Private Consultants vs Praveshak
+            Why Praveshak is 10x More Accurate
           </h2>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground">
-            Traditional consultants charge fortune fees because they do manual research. 
-            Praveshak uses software for instant data matching, shifting counselor time to focused 1-on-1 strategy calls.
+            We replace manual PDF searching with algorithmic data precision, offering expert counseling at 80% lower cost.
           </p>
         </div>
 
-        {/* Comparison Table Card */}
-        <div className="bg-card rounded-2xl border border-border shadow-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              
-              {/* Header */}
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-xs font-bold uppercase tracking-wider">
-                  <th className="py-4 px-5 text-foreground w-1/3">Features & Verification</th>
-                  <th className="py-4 px-4 text-muted-foreground w-1/5">Doing It Yourself</th>
-                  <th className="py-4 px-4 text-destructive/80 w-1/5">Offline Private Agents</th>
-                  <th className="py-4 px-5 text-primary bg-primary/10 w-1/4">Praveshak Platform</th>
-                </tr>
-              </thead>
-
-              {/* Body */}
-              <tbody className="divide-y divide-border text-xs">
-                {comparisonData.map((row, idx) => (
-                  <tr 
-                    key={idx} 
-                    className={`transition-colors ${
-                      row.highlight ? 'bg-secondary/30' : 'hover:bg-muted/30'
-                    }`}
-                  >
-                    {/* Feature name */}
-                    <td className="py-4 px-5 font-semibold text-foreground">
-                      {row.feature}
-                    </td>
-
-                    {/* DIY */}
-                    <td className="py-4 px-4 text-muted-foreground">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground/70">•</span>
-                        <span>{row.diy}</span>
-                      </div>
-                    </td>
-
-                    {/* Offline Agent */}
-                    <td className="py-4 px-4 text-foreground/80">
-                      <div className="flex items-center gap-1.5 text-destructive">
-                        <X className="w-4 h-4 shrink-0" />
-                        <span className="text-foreground/80">{row.agent}</span>
-                      </div>
-                    </td>
-
-                    {/* Praveshak */}
-                    <td className="py-4 px-5 bg-primary/5 font-bold text-primary">
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3.5 h-3.5" />
-                        </div>
-                        <span>{row.praveshak}</span>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-
-            </table>
-          </div>
-
-          {/* Table Footer */}
-          <div className="p-4 bg-muted/20 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <span className="text-muted-foreground">
-              💡 Praveshak guarantees 100% data transparency with direct links to official State CET Cell PDF sources.
-            </span>
-            <a
-              href="#pricing"
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-all shrink-0"
+        {/* 3 Pillar Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          {pillars.map((pillar, idx) => (
+            <div
+              key={idx}
+              className={`rounded-3xl border p-6 sm:p-7 flex flex-col justify-between transition-all ${
+                pillar.highlighted
+                  ? 'bg-card border-primary/50 shadow-xl shadow-primary/5 ring-2 ring-primary/20 relative'
+                  : 'bg-muted/15 border-border shadow-xs'
+              }`}
             >
-              Compare Plans & Pricing
-            </a>
-          </div>
+              {pillar.highlighted && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full bg-primary text-white text-[11px] font-bold shadow-md">
+                  ✨ Best Value & Safety
+                </div>
+              )}
 
+              <div className="space-y-4">
+                <div>
+                  <span className={`inline-flex items-center text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border ${pillar.badgeColor}`}>
+                    {pillar.badge}
+                  </span>
+                  <h3 className="text-xl font-bold text-foreground mt-2">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {pillar.subtitle}
+                  </p>
+                </div>
+
+                <div className="py-3 border-y border-border/80">
+                  <span className="text-xs text-muted-foreground">Typical Cost:</span>
+                  <p className={`text-base font-extrabold ${pillar.highlighted ? 'text-primary' : 'text-foreground'}`}>
+                    {pillar.price}
+                  </p>
+                </div>
+
+                {/* Features List */}
+                <ul className="space-y-2.5 text-xs">
+                  {pillar.features.map((feat, fIdx) => (
+                    <li key={fIdx} className="flex items-start gap-2.5">
+                      {feat.positive ? (
+                        <div className="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="w-3 h-3" />
+                        </div>
+                      ) : (
+                        <div className="w-4 h-4 rounded-full bg-destructive/15 text-destructive flex items-center justify-center shrink-0 mt-0.5">
+                          <X className="w-3 h-3" />
+                        </div>
+                      )}
+                      <span className={feat.positive ? 'font-medium text-foreground' : 'text-muted-foreground'}>
+                        {feat.label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {pillar.highlighted && (
+                <div className="pt-6 mt-6 border-t border-border">
+                  <a
+                    href="#pricing"
+                    className="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-white bg-primary hover:bg-primary/90 shadow-md transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <span>View Transparent Plans</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
 
       </div>

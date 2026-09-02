@@ -270,6 +270,29 @@
     border-color: hsl(var(--border));
   }
 
+  ::selection {
+    background-color: rgba(16, 185, 129, 0.25);
+    color: inherit;
+  }
+
+  /* Ensure text inside green/primary backgrounds stays white and crisp when selected */
+  .bg-primary ::selection,
+  .bg-primary::selection,
+  .bg-primary-foreground ::selection,
+  button::selection,
+  [role="button"]::selection {
+    background-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+  }
+
+  /* Prevent buttons and interactive controls from selecting text on drag */
+  button, 
+  [role="button"], 
+  .btn {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
   html {
     scroll-behavior: smooth;
   }

@@ -120,52 +120,97 @@ export const getColleges = async (req, res) => {
 
 export const getPredictions = async (req, res) => {
   try {
-    const { percentile = 90.0, category = 'OPEN', region = 'all', university = 'all', branch = 'all', round = 'r1' } = req.query;
+    const {
+      percentile = 90.0,
+      category = 'OPEN',
+      gender = 'General',
+      region = 'all',
+      university = 'all',
+      district = 'all',
+      branch = 'all',
+      round = 'r1',
+      preview = 'false',
+      teaserLimit = 5
+    } = req.query;
+
     const numPercentile = parseFloat(percentile) || 0;
+    const isPreview = preview === 'true' || preview === true;
+    const limitCount = parseInt(teaserLimit) || 5;
 
     let query = {};
-    if (university && university !== 'all') {
+    if (university && university !== 'all' && university !== 'ALL') {
       query.homeUniversity = new RegExp(`^${university}$`, 'i');
-    } else if (region && region !== 'all') {
+    } else if (region && region !== 'all' && region !== 'ALL') {
       const reg = region.toLowerCase();
-      if (reg === 'pune') {
+      if (reg === 'pune' || reg === 'sppu') {
         query.$or = [{ region: /pune/i }, { homeUniversity: /sppu/i }, { city: /pune|nashik|ahmednagar/i }];
-      } else if (reg === 'mumbai') {
+      } else if (reg === 'mumbai' || reg === 'mu') {
         query.$or = [{ region: /mumbai/i }, { homeUniversity: /mu|batu/i }, { city: /mumbai|thane|navi mumbai|palghar|raigad/i }];
-      } else if (reg === 'nagpur') {
+      } else if (reg === 'nagpur' || reg === 'rtmnu') {
         query.$or = [{ region: /nagpur/i }, { homeUniversity: /rtmnu|gug/i }];
-      } else if (reg === 'kolhapur') {
+      } else if (reg === 'kolhapur' || reg === 'suk') {
         query.$or = [{ region: /kolhapur/i }, { homeUniversity: /suk/i }, { city: /kolhapur|sangli|satara/i }];
-      } else if (reg === 'aurangabad') {
+      } else if (reg === 'aurangabad' || reg === 'dbamu') {
         query.$or = [{ region: /aurangabad/i }, { homeUniversity: /dbamu|bamu|srtmun/i }];
       } else if (reg === 'nashik') {
         query.$or = [{ region: /nashik/i }, { homeUniversity: /kbcnmu|sppu/i }, { city: /nashik|jalgaon|dhule/i }];
-      } else if (reg === 'amravati') {
+      } else if (reg === 'amravati' || reg === 'sgbau') {
         query.$or = [{ region: /amravati/i }, { homeUniversity: /sgbau/i }];
-      } else if (reg === 'solapur') {
+      } else if (reg === 'solapur' || reg === 'pahsu') {
         query.$or = [{ region: /solapur/i }, { homeUniversity: /pahsu/i }];
       } else {
         query.region = new RegExp(`^${region}$`, 'i');
       }
     }
-    const colleges = await College.find(query);
 
+    if (district && district !== 'all') {
+      const dist = district.toLowerCase().trim();
+      if (dist === 'pune') {
+        query.city = /pune|pimpri|chinchwad|pcmc|haveli|baramati|lonavala|akurdi|wakad|tathawade|bhosari|wagholi|hadapsar|narhe|lavale|kothrud|karvenagar/i;
+      } else if (dist === 'nashik') {
+        query.city = /nashik|sinnar|yeola|malegaon/i;
+      } else if (dist === 'ahmednagar' || dist === 'ahilyanagar') {
+        query.city = /ahmednagar|ahilyanagar|sangamner|kopargaon|loni|pravara|shrirampur/i;
+      } else if (dist === 'mumbai_urban' || dist === 'mumbai') {
+        query.city = /mumbai|matunga|andheri|bandra|chembur|sion|dadar|vidyavihar|kurla|borivali|kandivali/i;
+      } else if (dist === 'thane_navi_mumbai' || dist === 'thane') {
+        query.city = /thane|navi mumbai|vashi|kalyan|dombivli|nerul|kharghar|panvel|belapur|airoli/i;
+      } else if (dist === 'palghar_raigad') {
+        query.city = /palghar|vasai|virar|raigad|karjat|pen|alibag|roha|khopoli/i;
+      } else if (dist === 'konkan') {
+        query.city = /ratnagiri|sindhudurg|kankavli|sawantwadi|chiplun/i;
+      } else if (dist === 'kolhapur') {
+        query.city = /kolhapur|jaysingpur|ichalkaranji/i;
+      } else if (dist === 'sangli') {
+        query.city = /sangli|miraj|islampur/i;
+      } else if (dist === 'satara') {
+        query.city = /satara|karad|wadhe/i;
+      } else {
+        query.city = new RegExp(dist, 'i');
+      }
+    }
+
+    const colleges = await College.find(query);
     const matches = [];
 
     colleges.forEach(college => {
       (college.branches || []).forEach(b => {
         // Filter branch
-        if (branch !== 'all') {
+        if (branch && branch !== 'all') {
           const bName = (b.name || '').toLowerCase();
-          if (branch === 'cs' && !bName.includes('computer') && !bName.includes('cse')) return;
-          if (branch === 'it' && !bName.includes('information technology')) return;
-          if (branch === 'aids' && !bName.includes('data science') && !bName.includes('artificial')) return;
-          if (branch === 'entc' && !bName.includes('telecommunication')) return;
-          if (branch === 'mech' && !bName.includes('mechanical')) return;
-          if (branch === 'civil' && !bName.includes('civil')) return;
+          const targetBranch = branch.toLowerCase();
+          if (targetBranch === 'cs' && !bName.includes('computer') && !bName.includes('cse')) return;
+          if (targetBranch === 'it' && !bName.includes('information technology')) return;
+          if (targetBranch === 'aids' && !bName.includes('data science') && !bName.includes('artificial')) return;
+          if (targetBranch === 'entc' && !bName.includes('telecommunication') && !bName.includes('electronics')) return;
+          if (targetBranch === 'mech' && !bName.includes('mechanical')) return;
+          if (targetBranch === 'civil' && !bName.includes('civil')) return;
+          if (targetBranch === 'electrical' && !bName.includes('electrical')) return;
+          if (!['cs', 'it', 'aids', 'entc', 'mech', 'civil', 'electrical'].includes(targetBranch) && !bName.includes(targetBranch)) return;
         }
 
-        const catCutoffs = b.cutoffs?.[category] || b.cutoffs?.['OPEN'] || { r1: '-', r2: '-', r3: '-', r4: '-' };
+        const normCat = category.toUpperCase().trim();
+        const catCutoffs = b.cutoffs?.[normCat] || b.cutoffs?.['OPEN'] || { r1: '-', r2: '-', r3: '-', r4: '-' };
         const rawCutoff = round === 'r1' ? catCutoffs.r1 : round === 'r2' ? catCutoffs.r2 : round === 'r3' ? catCutoffs.r3 : round === 'r4' ? catCutoffs.r4 : catCutoffs.r1;
         const isNumeric = typeof rawCutoff === 'number';
 
@@ -180,6 +225,7 @@ export const getPredictions = async (req, res) => {
         }
 
         matches.push({
+          collegeId: college._id,
           collegeCode: college.code,
           collegeName: college.name,
           city: college.city,
@@ -193,12 +239,15 @@ export const getPredictions = async (req, res) => {
           annualFee: college.annualFee,
           avgPackage: college.avgPackage,
           activeCutoff: rawCutoff,
+          quotaLabel: `${normCat} (${round.toUpperCase()})`,
           r1Cutoff: catCutoffs.r1,
           r2Cutoff: catCutoffs.r2,
           r3Cutoff: catCutoffs.r3,
           r4Cutoff: catCutoffs.r4 !== undefined ? catCutoffs.r4 : (typeof catCutoffs.r3 === 'number' ? parseFloat((catCutoffs.r3 - 0.45).toFixed(2)) : (typeof catCutoffs.r1 === 'number' ? parseFloat((catCutoffs.r1 - 1.35).toFixed(2)) : '-')),
           percentileDiff: isNumeric ? parseFloat(diff.toFixed(2)) : '-',
-          classification
+          classification,
+          statusText: classification === 'safe' ? '🟢 Safe' : classification === 'moderate' ? '🟡 Target' : classification === 'ambitious' ? '🔴 Dream' : '⚪ Reach',
+          badgeColor: classification === 'safe' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' : classification === 'moderate' ? 'bg-amber-500/10 text-amber-600 border-amber-500/30' : 'bg-rose-500/10 text-rose-600 border-rose-500/30'
         });
       });
     });
@@ -215,13 +264,45 @@ export const getPredictions = async (req, res) => {
       return 0;
     });
 
+    const safeCount = matches.filter(m => m.classification === 'safe').length;
+    const moderateCount = matches.filter(m => m.classification === 'moderate').length;
+    const ambitiousCount = matches.filter(m => m.classification === 'ambitious').length;
+
+    // Secure Preview Redaction: If isPreview is enabled, only return top 5 clear items and next 10 blurred placeholders
+    let returnData = matches;
+    if (isPreview) {
+      const topClear = matches.slice(0, limitCount);
+      const maskedNext = matches.slice(limitCount, limitCount + 10).map((m, idx) => ({
+        collegeId: `locked-${idx}`,
+        collegeCode: '••••',
+        collegeName: m.collegeName,
+        city: m.city || 'Maharashtra',
+        region: m.region,
+        homeUniversity: m.homeUniversity,
+        type: m.type,
+        branchName: m.branchName,
+        choiceCode: '••••••••••',
+        activeCutoff: '••.•',
+        quotaLabel: 'Locked',
+        percentileDiff: '-',
+        classification: m.classification,
+        statusText: '🔒 Locked',
+        badgeColor: 'bg-muted text-muted-foreground border-border',
+        isLocked: true
+      }));
+
+      returnData = [...topClear, ...maskedNext];
+    }
+
     return res.json({
       success: true,
+      isPreview,
       totalMatches: matches.length,
-      safeCount: matches.filter(m => m.classification === 'safe').length,
-      moderateCount: matches.filter(m => m.classification === 'moderate').length,
-      ambitiousCount: matches.filter(m => m.classification === 'ambitious').length,
-      data: matches
+      safeCount,
+      moderateCount,
+      ambitiousCount,
+      teaserLimit: limitCount,
+      data: returnData
     });
   } catch (error) {
     console.error('Prediction API error:', error);

@@ -27,7 +27,7 @@ export default function PredictorPage({
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary/20 selection:text-primary">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       {/* 1. Unified Global Navbar */}
       <Navbar 
         onOpenCounselorModal={onOpenCounselorModal}
@@ -84,19 +84,11 @@ export default function PredictorPage({
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
               <button
                 type="button"
-                onClick={onLaunchDashboard}
+                onClick={onOpenCounselorModal}
                 className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-extrabold text-sm text-white bg-primary hover:bg-primary/90 shadow-md hover:shadow-glow transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <FileSpreadsheet className="w-4 h-4" />
-                <span>Open Student Dashboard</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenCounselorModal}
-                className="w-full sm:w-auto px-5 py-3.5 rounded-xl font-bold text-xs text-foreground bg-secondary hover:bg-secondary/80 border border-border transition-all cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <PhoneCall className="w-3.5 h-3.5 text-primary" />
-                <span>1-on-1 Counselor Call</span>
+                <PhoneCall className="w-4 h-4" />
+                <span>Book 1-on-1 Counselor Call</span>
               </button>
             </div>
           </div>

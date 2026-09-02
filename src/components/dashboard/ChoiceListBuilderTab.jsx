@@ -779,226 +779,230 @@ export default function ChoiceListBuilderTab({
           </button>
         </div>
 
-        {/* Table Column Headers (Visible on Tablet/Desktop) */}
-        {choiceList.length > 0 && (
-          <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2.5 rounded-xl bg-muted/70 border border-border text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider items-center">
-            <div className="col-span-1 flex items-center gap-1">Pref #</div>
-            <div className="col-span-4">Institute / College Name</div>
-            <div className="col-span-3">Branch Discipline</div>
-            <div className="col-span-1 text-center">Choice Code</div>
-            <div className="col-span-1 text-right">Cutoff %</div>
-            <div className="col-span-1 text-center">Region</div>
-            <div className="col-span-1 text-right">Action</div>
-          </div>
-        )}
+        {/* Table Column Headers & Rows Container with Smooth Horizontal Scroll */}
+        <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
+          <div className="min-w-[920px] space-y-2">
+            {/* Table Column Headers */}
+            {choiceList.length > 0 && (
+              <div className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-muted/70 border border-border text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
+                <div className="w-16 shrink-0 flex items-center gap-1">Pref #</div>
+                <div className="flex-1 min-w-[200px]">Institute / College Name</div>
+                <div className="w-44 shrink-0">Branch Discipline</div>
+                <div className="w-28 shrink-0 text-center">Choice Code</div>
+                <div className="w-20 shrink-0 text-right">Cutoff %</div>
+                <div className="w-20 shrink-0 text-center">Region</div>
+                <div className="w-16 shrink-0 text-right">Action</div>
+              </div>
+            )}
 
-        {choiceList.length === 0 ? (
-          <div className="py-12 text-center space-y-3">
-            <p className="text-sm font-bold text-foreground">No choices added yet</p>
-            <p className="text-xs text-muted-foreground">
-              Go to the Candidate Profile tab to set your DNA, or click "⚡ Generate from DNA" above.
-            </p>
-            <button
-              onClick={() => setActiveTab('profile')}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white cursor-pointer"
-            >
-              Set Profile DNA
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-2 relative">
-            {choiceList.map((item, idx) => {
-              const meta = getChoiceMeta(item);
-              const isAutoFreezeSlot = idx < freezeLimitIndex;
-              const isRisky = isAutoFreezeSlot && meta.cls === 'safe' && (parseFloat(item.cutoff || 0) < effectivePercentile - 1.5);
-              const isBeingDragged = activeDrag?.index === idx;
-              const isDropTarget = activeDrag?.overIndex === idx && activeDrag?.index !== idx;
-              const isLocked = !isPremium && idx >= 10;
+            {choiceList.length === 0 ? (
+              <div className="py-12 text-center space-y-3">
+                <p className="text-sm font-bold text-foreground">No choices added yet</p>
+                <p className="text-xs text-muted-foreground">
+                  Go to the Candidate Profile tab to set your DNA, or click "⚡ Generate from DNA" above.
+                </p>
+                <button
+                  onClick={() => setActiveTab('profile')}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white cursor-pointer"
+                >
+                  Set Profile DNA
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2 relative">
+                {choiceList.map((item, idx) => {
+                  const meta = getChoiceMeta(item);
+                  const isAutoFreezeSlot = idx < freezeLimitIndex;
+                  const isRisky = isAutoFreezeSlot && meta.cls === 'safe' && (parseFloat(item.cutoff || 0) < effectivePercentile - 1.5);
+                  const isBeingDragged = activeDrag?.index === idx;
+                  const isDropTarget = activeDrag?.overIndex === idx && activeDrag?.index !== idx;
+                  const isLocked = !isPremium && idx >= 10;
 
-              return (
-                <React.Fragment key={item.choiceCode || idx}>
-                  {/* Inline Paywall / Upgrade CTA displayed right before choice #11 */}
-                  {idx === 10 && !isPremium && (
-                    <div className="my-4 p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-primary/10 to-transparent border-2 border-dashed border-primary/40 shadow-lg text-center space-y-3">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs">
-                        <Lock className="w-3.5 h-3.5" />
-                        <span>{choiceList.length - 10} More Smart DNA Choices Locked</span>
-                      </div>
-                      <h4 className="text-base font-extrabold text-foreground">
-                        Unlock, Reorder & Print Your Complete {choiceList.length} Preference List
-                      </h4>
-                      <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                        Upgrade to Counselor-Assisted Package to unlock all 300 preferences, 1-on-1 counselor review, DTE Rule 9 freeze protection, and official printable PDF.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={onOpenUpgradeModal}
-                        className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer inline-flex items-center gap-2"
-                      >
-                        <Sparkles className="w-4 h-4 text-yellow-300" />
-                        <span>Unlock All {choiceList.length} Preferences (₹2,499)</span>
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Choice Row (Interactive for 1-10; Blurred Preview for 11+) */}
-                  <div
-                    ref={el => itemRefs.current[idx] = el}
-                    onPointerDown={(e) => handlePointerDown(e, idx)}
-                    className={`p-3 rounded-2xl transition-all text-xs select-none ${
-                      isLocked
-                        ? 'bg-muted/20 border border-dashed border-border/70 opacity-70 cursor-default'
-                        : isBeingDragged 
-                        ? 'border-2 border-dashed border-primary/70 bg-primary/10 shadow-inner ring-2 ring-primary/20 opacity-40 cursor-grabbing' 
-                        : isDropTarget
-                        ? 'border-2 border-primary ring-4 ring-primary/30 bg-primary/15 shadow-xl scale-[1.01]' 
-                        : isRisky 
-                        ? 'bg-card border border-destructive/60 bg-destructive/5 ring-1 ring-destructive/30 hover:border-destructive cursor-move touch-none' 
-                        : 'bg-card border border-border hover:border-primary hover:shadow-md hover:bg-card/95 cursor-move touch-none'
-                    }`}
-                  >
-                    {/* Grid Column Layout for Large Screens / Flex for Mobile */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-                      
-                      {/* Col 1: Reorder Grip & Pref Badge */}
-                      <div className="lg:col-span-1 flex items-center gap-2">
-                        {isLocked ? (
-                          <div className="p-1.5 rounded-lg text-muted-foreground/40 bg-muted/40 flex items-center justify-center shrink-0 border border-border/40">
+                  return (
+                    <React.Fragment key={item.choiceCode || idx}>
+                      {/* Inline Paywall / Upgrade CTA displayed right before choice #11 */}
+                      {idx === 10 && !isPremium && (
+                        <div className="my-4 p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-primary/10 to-transparent border-2 border-dashed border-primary/40 shadow-lg text-center space-y-3">
+                          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs">
                             <Lock className="w-3.5 h-3.5" />
+                            <span>{choiceList.length - 10} More Smart DNA Choices Locked</span>
                           </div>
-                        ) : (
-                          <div 
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-primary bg-muted/80 hover:bg-primary/10 flex items-center justify-center transition-all shrink-0 border border-border/60 cursor-move"
-                            title="Click & Drag to reorder sequence"
-                          >
-                            <GripVertical className="w-3.5 h-3.5" />
-                          </div>
-                        )}
-                        <div className={`w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs ${
-                          isLocked ? 'bg-muted text-muted-foreground border border-border' : isRisky ? 'bg-destructive text-white' : 'bg-primary/10 text-primary border border-primary/20'
-                        }`}>
-                          #{idx + 1}
-                        </div>
-                      </div>
-
-                      {/* Col 2: Institute / College Name */}
-                      <div className="lg:col-span-4 min-w-0">
-                        {isLocked ? (
-                          <div className="blur-[4px] select-none pointer-events-none opacity-60">
-                            <p className="font-bold text-foreground text-xs leading-tight">
-                              {item.collegeName || 'Government / Autonomous Engineering College'}
-                            </p>
-                            <span className="text-[10px] text-muted-foreground">{item.city || 'Maharashtra'}</span>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="font-bold text-foreground text-xs leading-tight" title={item.collegeName}>
-                                {item.collegeName}
-                              </p>
-                              {isRisky && (
-                                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-destructive text-white uppercase animate-pulse shrink-0">
-                                  Auto-Freeze Risk
-                                </span>
-                              )}
-                              {item.isTopPick && (
-                                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">
-                                  Top Pick
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[10px] text-muted-foreground">{item.city || item.type || 'Private'}</span>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Col 3: Branch Discipline */}
-                      <div className="lg:col-span-3 min-w-0">
-                        <span className="text-[10px] text-muted-foreground uppercase font-bold lg:hidden block">Branch:</span>
-                        {isLocked ? (
-                          <p className="font-semibold text-primary/60 text-xs blur-[4px] select-none pointer-events-none opacity-60">
-                            {item.branchName || 'Computer Engineering / AI & Data Science'}
+                          <h4 className="text-base font-extrabold text-foreground">
+                            Unlock, Reorder & Print Your Complete {choiceList.length} Preference List
+                          </h4>
+                          <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                            Upgrade to Counselor-Assisted Package to unlock all 300 preferences, 1-on-1 counselor review, DTE Rule 9 freeze protection, and official printable PDF.
                           </p>
-                        ) : (
-                          <p className="font-semibold text-primary text-xs truncate" title={item.branchName}>
-                            {item.branchName}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Col 4: Choice Code */}
-                      <div className="lg:col-span-1 lg:text-center">
-                        <span className="text-[10px] text-muted-foreground uppercase font-bold lg:hidden block">Choice Code:</span>
-                        {isLocked ? (
-                          <code className="font-mono text-muted-foreground/60 font-bold text-xs bg-muted/60 px-2 py-0.5 rounded border border-border/40 inline-block blur-[3px] select-none">
-                            ••••••••••
-                          </code>
-                        ) : (
-                          <code className="font-mono text-foreground font-bold text-xs bg-muted/80 px-2 py-0.5 rounded border border-border/60 inline-block">
-                            {item.choiceCode}
-                          </code>
-                        )}
-                      </div>
-
-                      {/* Col 5: Cutoff % */}
-                      <div className="lg:col-span-1 lg:text-right">
-                        <span className="text-[10px] text-muted-foreground uppercase font-bold lg:hidden block">Cutoff:</span>
-                        {isLocked ? (
-                          <span className="font-bold text-muted-foreground/60 text-xs blur-[3px] select-none">
-                            ••.•%
-                          </span>
-                        ) : (
-                          <span className="font-black text-foreground text-xs">
-                            {typeof item.cutoff === 'number' ? `${item.cutoff}%` : item.cutoff ? `${item.cutoff}` : '-'}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Col 6: Region & Classification */}
-                      <div className="lg:col-span-1 lg:text-center flex lg:flex-col items-center justify-between lg:justify-center gap-1">
-                        {isLocked ? (
-                          <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1">
-                            <Lock className="w-2.5 h-2.5" /> Locked
-                          </span>
-                        ) : (
-                          <>
-                            <span className="text-[10px] text-muted-foreground font-medium uppercase">
-                              {item.homeUniversity || item.region || 'SPPU'}
-                            </span>
-                            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${meta.badgeClass}`}>
-                              {meta.tag}
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Col 7: Action (Delete or Upgrade Unlock) */}
-                      <div className="lg:col-span-1 flex justify-end">
-                        {isLocked ? (
                           <button
                             type="button"
                             onClick={onOpenUpgradeModal}
-                            className="px-2 py-1 rounded-lg text-[10px] font-bold text-primary hover:bg-primary/10 border border-primary/30 cursor-pointer transition-colors"
+                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer inline-flex items-center gap-2"
                           >
-                            Unlock
+                            <Sparkles className="w-4 h-4 text-yellow-300" />
+                            <span>Unlock All {choiceList.length} Preferences (₹2,499)</span>
                           </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => onRemoveFromChoiceList(item.choiceCode)}
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors"
-                            title="Remove Option from Choice List"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
-                    </div>
-                  </div>
-                </React.Fragment>
-              );
-            })}
+                      {/* Choice Row (Interactive for 1-10; Blurred Preview for 11+) */}
+                      <div
+                        ref={el => itemRefs.current[idx] = el}
+                        onPointerDown={(e) => handlePointerDown(e, idx)}
+                        className={`w-full p-3 rounded-2xl transition-all text-xs select-none box-border ${
+                          isLocked
+                            ? 'bg-muted/20 border border-dashed border-border/70 opacity-70 cursor-default'
+                            : isBeingDragged 
+                            ? 'border-2 border-dashed border-primary/70 bg-primary/10 shadow-inner ring-2 ring-primary/20 opacity-40 cursor-grabbing' 
+                            : isDropTarget
+                            ? 'border-2 border-primary ring-4 ring-primary/30 bg-primary/15 shadow-xl scale-[1.01]' 
+                            : isRisky 
+                            ? 'bg-card border border-destructive/60 bg-destructive/5 ring-1 ring-destructive/30 hover:border-destructive cursor-move touch-none' 
+                            : 'bg-card border border-border hover:border-primary hover:shadow-md hover:bg-card/95 cursor-move touch-none'
+                        }`}
+                      >
+                        {/* High-Precision Flexbox Layout */}
+                        <div className="flex items-center gap-3 w-full">
+                          
+                          {/* Col 1: Reorder Grip & Pref Badge */}
+                          <div className="w-16 shrink-0 flex items-center gap-1.5">
+                            {isLocked ? (
+                              <div className="p-1.5 rounded-lg text-muted-foreground/40 bg-muted/40 flex items-center justify-center shrink-0 border border-border/40">
+                                <Lock className="w-3.5 h-3.5" />
+                              </div>
+                            ) : (
+                              <div 
+                                className="p-1.5 rounded-lg text-muted-foreground hover:text-primary bg-muted/80 hover:bg-primary/10 flex items-center justify-center transition-all shrink-0 border border-border/60 cursor-move"
+                                title="Click & Drag to reorder sequence"
+                              >
+                                <GripVertical className="w-3.5 h-3.5" />
+                              </div>
+                            )}
+                            <div className={`w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs ${
+                              isLocked ? 'bg-muted text-muted-foreground border border-border' : isRisky ? 'bg-destructive text-white' : 'bg-primary/10 text-primary border border-primary/20'
+                            }`}>
+                              #{idx + 1}
+                            </div>
+                          </div>
+
+                          {/* Col 2: Institute / College Name */}
+                          <div className="flex-1 min-w-[200px]">
+                            {isLocked ? (
+                              <div className="blur-[4px] select-none pointer-events-none opacity-60">
+                                <p className="font-bold text-foreground text-xs leading-tight">
+                                  {item.collegeName || 'Government / Autonomous Engineering College'}
+                                </p>
+                                <span className="text-[10px] text-muted-foreground">{item.city || 'Maharashtra'}</span>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <p className="font-bold text-foreground text-xs leading-tight" title={item.collegeName}>
+                                    {item.collegeName}
+                                  </p>
+                                  {isRisky && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-destructive text-white uppercase animate-pulse shrink-0">
+                                      Auto-Freeze Risk
+                                    </span>
+                                  )}
+                                  {item.isTopPick && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">
+                                      Top Pick
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[10px] text-muted-foreground">{item.city || item.type || 'Private'}</span>
+                              </>
+                            )}
+                          </div>
+
+                          {/* Col 3: Branch Discipline */}
+                          <div className="w-44 shrink-0 min-w-0">
+                            {isLocked ? (
+                              <p className="font-semibold text-primary/60 text-xs blur-[4px] select-none pointer-events-none opacity-60">
+                                {item.branchName || 'Computer Engineering / AI & Data Science'}
+                              </p>
+                            ) : (
+                              <p className="font-semibold text-emerald-600 dark:text-emerald-400 text-xs truncate" title={item.branchName}>
+                                {item.branchName}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Col 4: Choice Code */}
+                          <div className="w-28 shrink-0 text-center">
+                            {isLocked ? (
+                              <code className="font-mono text-muted-foreground/60 font-bold text-xs bg-muted/60 px-2 py-0.5 rounded border border-border/40 inline-block blur-[3px] select-none">
+                                ••••••••••
+                              </code>
+                            ) : (
+                              <code className="font-mono text-foreground font-bold text-xs bg-muted/80 px-2 py-0.5 rounded border border-border/60 inline-block whitespace-nowrap">
+                                {item.choiceCode}
+                              </code>
+                            )}
+                          </div>
+
+                          {/* Col 5: Cutoff % */}
+                          <div className="w-20 shrink-0 text-right">
+                            {isLocked ? (
+                              <span className="font-bold text-muted-foreground/60 text-xs blur-[3px] select-none">
+                                ••.•%
+                              </span>
+                            ) : (
+                              <span className="font-black text-foreground text-xs whitespace-nowrap">
+                                {typeof item.cutoff === 'number' ? `${item.cutoff}%` : item.cutoff ? `${item.cutoff}` : '-'}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Col 6: Region & Classification */}
+                          <div className="w-20 shrink-0 text-center flex flex-col items-center justify-center gap-0.5">
+                            {isLocked ? (
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1">
+                                <Lock className="w-2.5 h-2.5" /> Locked
+                              </span>
+                            ) : (
+                              <>
+                                <span className="text-[10px] text-muted-foreground font-medium uppercase">
+                                  {item.homeUniversity || item.region || 'SPPU'}
+                                </span>
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${meta.badgeClass}`}>
+                                  {meta.tag}
+                                </span>
+                              </>
+                            )}
+                          </div>
+
+                          {/* Col 7: Action (Delete or Upgrade Unlock) */}
+                          <div className="w-16 shrink-0 flex justify-end">
+                            {isLocked ? (
+                              <button
+                                type="button"
+                                onClick={onOpenUpgradeModal}
+                                className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-primary hover:bg-primary/10 border border-primary/30 cursor-pointer transition-colors"
+                              >
+                                Unlock
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => onRemoveFromChoiceList(item.choiceCode)}
+                                className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors"
+                                title="Remove Option from Choice List"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+
+                        </div>
+                      </div>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
 
             {/* Bottom Upgrade Bar for Free Users when list > 10 */}
             {!isPremium && choiceList.length > 10 && (
@@ -1014,8 +1018,6 @@ export default function ChoiceListBuilderTab({
               </div>
             )}
           </div>
-        )}
-      </div>
 
       {/* Floating 100% Visible Drag Preview Card matching exact source width and grab anchor */}
       {activeDrag && (

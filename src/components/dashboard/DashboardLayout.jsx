@@ -5,7 +5,6 @@ import {
   Search,
   FileSpreadsheet,
   FolderLock,
-  PhoneCall,
   LogOut,
   User,
   Menu,
@@ -19,7 +18,6 @@ import CollegeExplorerTab from './CollegeExplorerTab';
 import ChoiceListBuilderTab from './ChoiceListBuilderTab';
 import CandidateProfileTab from './CandidateProfileTab';
 import DocumentVaultTab from './DocumentVaultTab';
-import CounselorRoomTab from './CounselorRoomTab';
 import EditProfileModal from './EditProfileModal';
 import DteOptionFormPdfModal from './DteOptionFormPdfModal';
 import UpgradePlanModal from './UpgradePlanModal';
@@ -103,8 +101,7 @@ export default function DashboardLayout({
     { id: 'profile', label: 'Candidate Profile & DNA', icon: User, description: 'Candidature & Target DNA' },
     { id: 'explorer', label: 'College Explorer', icon: Search, description: 'Live Cutoff Search' },
     { id: 'choice_builder', label: 'Option Form Builder', icon: FileSpreadsheet, badge: choiceList.length, description: 'CAP Preference Sequencer' },
-    { id: 'documents', label: 'Document Vault', icon: FolderLock, description: 'ARC Scrutiny Readiness' },
-    { id: 'counselor', label: 'Counselor Room', icon: PhoneCall, dot: true, description: isPremium ? '1-on-1 DTE Expert' : 'Locked (Upgrade)' }
+    { id: 'documents', label: 'Document Vault', icon: FolderLock, description: 'ARC Scrutiny Readiness' }
   ];
 
   const currentNav = navItems.find(item => item.id === activeTab) || navItems[0];
@@ -176,9 +173,6 @@ export default function DashboardLayout({
                 <div className="text-left truncate">
                   <div className="truncate font-bold flex items-center gap-1.5">
                     <span>{item.label}</span>
-                    {!isPremium && item.id === 'counselor' && (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-500 font-extrabold">PRO</span>
-                    )}
                   </div>
                   <div className={`text-[10px] truncate ${isActive ? 'text-white/80' : 'text-muted-foreground'}`}>
                     {item.description}
@@ -433,15 +427,6 @@ export default function DashboardLayout({
           {activeTab === 'documents' && (
             <DocumentVaultTab
               studentProfile={studentProfile}
-              onOpenUpgradeModal={openUpgradeModal}
-            />
-          )}
-
-          {activeTab === 'counselor' && (
-            <CounselorRoomTab
-              studentProfile={studentProfile}
-              choiceList={choiceList}
-              isPremium={isPremium}
               onOpenUpgradeModal={openUpgradeModal}
             />
           )}

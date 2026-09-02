@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Sparkles,
   Search,
@@ -19,7 +19,9 @@ import {
   Lock,
   ArrowRight,
   Zap,
-  MapPin
+  MapPin,
+  LayoutGrid,
+  Table
 } from 'lucide-react';
 import { calculateEligibility } from '../utils/matchingEngine';
 import { matchesCollegeAlias } from '../utils/collegeAliases';
@@ -227,9 +229,9 @@ export default function InteractivePredictor({
     return list;
   }, [rawResults, activeTab, searchQuery, instTypeFilter, sortBy, selectedCollegeCode]);
 
-  // Teaser: Show top 5 choices on landing page, gate the rest
+  // Teaser: Show top 5 choices unlocked, preview next 10 blurred with inline upgrade banner
   const TEASER_LIMIT = 5;
-  const visibleTeaserResults = allFilteredResults.slice(0, TEASER_LIMIT);
+  const visibleTeaserResults = allFilteredResults.slice(0, Math.min(allFilteredResults.length, 15));
   const remainingCount = Math.max(0, allFilteredResults.length - TEASER_LIMIT);
 
   // Counts for tabs
@@ -316,10 +318,10 @@ export default function InteractivePredictor({
         </div>
 
         {/* Main Grid: Control Panel (Left) & Results View (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* Left Column: Filter & Profile Configuration */}
-          <div className="lg:col-span-4 bg-card rounded-2xl border border-border p-6 shadow-md sticky top-24 space-y-6">
+          <div className="lg:col-span-4 bg-card rounded-2xl sm:rounded-3xl border border-border p-4 sm:p-6 shadow-md lg:sticky lg:top-24 space-y-5 sm:space-y-6">
             
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <div className="flex items-center gap-2">
@@ -340,11 +342,11 @@ export default function InteractivePredictor({
               <label className="block text-xs font-bold text-foreground">
                 Admission Stream & Quota
               </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border">
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border">
                 <button
                   type="button"
                   onClick={() => { setExamType('mht_cet'); setPercentile('95.0'); }}
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer text-center ${
                     examType === 'mht_cet' ? 'bg-primary text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -353,7 +355,7 @@ export default function InteractivePredictor({
                 <button
                   type="button"
                   onClick={() => { setExamType('jee_main'); setPercentile('92.0'); }}
-                  className={`py-1.5 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`py-1.5 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer text-center ${
                     examType === 'jee_main' ? 'bg-primary text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -452,254 +454,6 @@ export default function InteractivePredictor({
               </select>
             </div>
 
-            {/* Gender & Quotas */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">
-                  Gender Quota
-                </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none"
-                >
-                  <option value="General">General / All</option>
-                  <option value="Ladies">Ladies (30% Quota)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">
-                  CAP Round
-                </label>
-                <select
-                  value={targetRound}
-                  onChange={(e) => setTargetRound(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none"
-                >
-                  <option value="r1">CAP Round 1 (Initial Allotment)</option>
-                  <option value="r2">CAP Round 2 (Betterment / Vacancy)</option>
-                  <option value="r3">CAP Round 3 (Final Allotment)</option>
-                  <option value="r4">CAP Round 4 (Vacancy Round)</option>
-                </select>
-              </div>
-            </div>
-
-            {/* 12th PCM Eligibility Check (B4 Fix) */}
-            <div className="p-3 rounded-xl bg-muted/40 border border-border space-y-2">
-              <button
-                type="button"
-                onClick={() => setShowAdvancedEligibility(prev => !prev)}
-                className="w-full flex items-center justify-between text-xs font-bold text-foreground cursor-pointer"
-              >
-                <div className="flex items-center gap-1.5">
-                  <Info className="w-3.5 h-3.5 text-primary" />
-                  <span>12th HSC PCM Eligibility Check</span>
-                </div>
-                <span className="text-[10px] text-primary">{showAdvancedEligibility ? 'Hide' : 'Verify'}</span>
-              </button>
-
-              {showAdvancedEligibility && (
-                <div className="space-y-2 pt-2 border-t border-border/60">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      placeholder="e.g. 55"
-                      value={pcmPercentage}
-                      onChange={(e) => setPcmPercentage(e.target.value)}
-                      className="w-24 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-border bg-background text-foreground"
-                    />
-                    <span className="text-xs text-muted-foreground font-medium">12th PCM Aggregate %</span>
-                  </div>
-
-                  {pcmPercentage && parseFloat(pcmPercentage) > 0 && parseFloat(pcmPercentage) < (category === 'OPEN' || category === 'EWS' ? 50 : 45) && (
-                    <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-1.5">
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                      <span>
-                        <strong>Eligibility Alert:</strong> DTE requires minimum 50% in PCM (45% for Reserved categories). You may be disqualified during document verification.
-                      </span>
-                    </div>
-                  )}
-
-                  {pcmPercentage && parseFloat(pcmPercentage) >= (category === 'OPEN' || category === 'EWS' ? 50 : 45) && (
-                    <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>12th PCM eligibility criteria satisfied (≥ {category === 'OPEN' || category === 'EWS' ? '50%' : '45%'}).</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Horizontal Quotas (PWD / DEF / TFWS) */}
-            <div className="space-y-2 pt-2 border-t border-border">
-              <label className="block text-xs font-bold text-foreground">
-                Horizontal Quotas & Sub-Categories
-              </label>
-              
-              <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 p-2 rounded-xl bg-muted/40 border border-border text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isPWD}
-                    onChange={(e) => setIsPWD(e.target.checked)}
-                    className="accent-primary rounded cursor-pointer"
-                  />
-                  <span className="font-semibold text-[11px]">PWD (5% Quota)</span>
-                </label>
-
-                <label className="flex items-center gap-2 p-2 rounded-xl bg-muted/40 border border-border text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isDEF}
-                    onChange={(e) => setIsDEF(e.target.checked)}
-                    className="accent-primary rounded cursor-pointer"
-                  />
-                  <span className="font-semibold text-[11px]">Defence (DEF)</span>
-                </label>
-              </div>
-            </div>
-
-            {/* TFWS Quota Toggle */}
-            {examType === 'mht_cet' && (
-              <div className="p-3 rounded-xl bg-secondary/50 border border-secondary flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-secondary-foreground">TFWS (100% Tuition Fee Waiver)</p>
-                  <p className="text-[10px] text-muted-foreground">Requires Family Income &lt; ₹8 Lakhs</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    checked={isTFWS} 
-                    onChange={(e) => setIsTFWS(e.target.checked)} 
-                    className="sr-only peer" 
-                  />
-                  <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-                </label>
-              </div>
-            )}
-
-            {/* University Affiliation Filter */}
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">
-                University Affiliation
-              </label>
-              <select
-                value={university}
-                onChange={(e) => setUniversity(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none"
-              >
-                {UNIVERSITIES.map(u => (
-                  <option key={u.id} value={u.code}>
-                    {u.name} ({u.districts})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Granular District Sub-Region Filter */}
-            <div>
-              <label className="text-xs font-bold text-foreground mb-1 flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-primary" />
-                <span>Target District / Sub-Region</span>
-              </label>
-              <select
-                value={districtFilter}
-                onChange={(e) => setDistrictFilter(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer"
-              >
-                <option value="all">📍 All Districts</option>
-                {dynamicDistricts.map(d => (
-                  <option key={d.id} value={d.id}>
-                    {d.name} ({d.count} Colleges)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Specific Institute Filter */}
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">
-                Specific Institute / College
-              </label>
-              <select
-                value={selectedCollegeCode}
-                onChange={(e) => setSelectedCollegeCode(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer"
-              >
-                <option value="all">🏛️ All Institutes ({availableColleges.length})</option>
-                {availableColleges.map(c => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} - {c.name} ({c.branchesCount} Depts)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Branch Filter with Dynamic Extracted Disciplines */}
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">
-                Engineering Discipline
-              </label>
-              <select
-                value={branchFilter}
-                onChange={(e) => setBranchFilter(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none max-w-full truncate"
-              >
-                <option value="all">🌟 All Disciplines & Branches</option>
-                <optgroup label="Core Discipline Categories">
-                  {BRANCHES.filter(b => b.id !== 'all').map(b => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </optgroup>
-                {dynamicBranchList.length > 0 && (
-                  <optgroup label="Individual Departments">
-                    {dynamicBranchList.map(bName => (
-                      <option key={bName} value={bName}>{bName}</option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-
-            {/* Institute Type Filter */}
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">
-                Institute Type
-              </label>
-              <select
-                value={instTypeFilter}
-                onChange={(e) => setInstTypeFilter(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground focus:ring-2 focus:ring-primary focus:outline-none"
-              >
-                <option value="all">All Institute Types</option>
-                <option value="govt">Government Colleges Only</option>
-                <option value="aided">Govt-Aided Institutes</option>
-                <option value="autonomous">Autonomous Colleges</option>
-              </select>
-            </div>
-
-            {/* Direct Portal Launch Card */}
-            <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 space-y-2">
-              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                <Zap className="w-4 h-4" />
-                <span>Want the Full 300-Choice Option Form?</span>
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Unlock all {allFilteredResults.length} colleges, Auto-Freeze risk analysis, and certified choice list audit.
-              </p>
-              <button
-                type="button"
-                onClick={onOpenCounselorModal}
-                className="w-full py-2.5 px-3 rounded-lg text-xs font-bold bg-primary text-white hover:bg-primary/90 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <span>Book Free Strategy Call</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
           </div>
 
           {/* Right Column: Teaser Top 5 Results & Unlock Gate */}
@@ -728,12 +482,12 @@ export default function InteractivePredictor({
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-lg border border-border bg-background text-foreground font-semibold"
+                    className="px-2.5 py-1.5 rounded-xl border border-border bg-background text-foreground font-semibold text-xs"
                   >
-                    <option value="recommended">Best Recommendation</option>
-                    <option value="cutoff_desc">Highest Cutoff First</option>
-                    <option value="cutoff_asc">Lowest Cutoff First</option>
-                    <option value="name_asc">College Name (A-Z)</option>
+                    <option value="recommended">Best Match</option>
+                    <option value="cutoff_desc">Cutoff (High to Low)</option>
+                    <option value="cutoff_asc">Cutoff (Low to High)</option>
+                    <option value="name_asc">Name (A-Z)</option>
                     <option value="intake_desc">Intake (High to Low)</option>
                   </select>
                 </div>
@@ -847,293 +601,190 @@ export default function InteractivePredictor({
                 </button>
               </div>
             ) : (
-              <div className="space-y-4">
-                {visibleTeaserResults.map((item, idx) => {
-                  const isAdded = shortlist.some(s => s.choiceCode === item.choiceCode);
-                  return (
-                    <div 
-                      key={`${item.collegeId}-${item.branchId}-${idx}`}
-                      className="bg-card rounded-2xl border border-border/90 p-5 shadow-sm hover:shadow-md transition-all relative overflow-hidden"
-                    >
-                      {/* Left color bar indicator */}
-                      <div className={`absolute top-0 left-0 bottom-0 w-1.5 ${
-                        item.classification === 'safe' 
-                          ? 'bg-success' 
-                          : item.classification === 'moderate' 
-                          ? 'bg-warning' 
-                          : 'bg-accent'
-                      }`} />
+              <div className="space-y-6">
+                {/* ================= Table Row View (Clean & Compact) ================= */}
+                <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
+                  <div className="min-w-[920px] space-y-2">
+                    {/* Table Column Headers */}
+                    <div className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-muted/70 border border-border text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
+                      <div className="w-16 shrink-0 flex items-center gap-1">Pref #</div>
+                      <div className="flex-1 min-w-[220px]">Institute / College Name</div>
+                      <div className="w-48 shrink-0">Branch Discipline</div>
+                      <div className="w-28 shrink-0 text-center">Choice Code</div>
+                      <div className="w-20 shrink-0 text-right">Cutoff %</div>
+                      <div className="w-24 shrink-0 text-center">Region & Status</div>
+                    </div>
 
-                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                        
-                        {/* College info */}
-                        <div className="space-y-1.5 flex-1 pl-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-muted text-primary font-mono">
-                              Code: {item.collegeCode}
-                            </span>
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-secondary text-secondary-foreground">
-                              {item.type}
-                            </span>
-                          </div>
+                    {/* Row List */}
+                    <div className="space-y-2">
+                      {visibleTeaserResults.map((item, idx) => {
+                        const isLocked = idx >= TEASER_LIMIT;
 
-                          <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug">
-                            {item.collegeName}
-                          </h3>
-
-                          <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-                            <span>{item.branchName}</span>
-                            <span className="text-muted-foreground">•</span>
-                            <span className="text-muted-foreground">{item.city} ({item.homeUniversity} Region)</span>
-                          </div>
-
-                          {/* Choice Code badge with Copy button & Seat Matrix Link */}
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/80 border border-border text-xs">
-                              <span className="text-muted-foreground text-[11px]">Official Choice Code:</span>
-                              <span className="font-mono font-bold text-foreground tracking-wide">{item.choiceCode}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleCopyChoiceCode(item.choiceCode)}
-                                className="p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                                title="Copy Choice Code"
-                              >
-                                {copiedCode === item.choiceCode ? (
-                                  <Check className="w-3.5 h-3.5 text-success" />
-                                ) : (
-                                  <Copy className="w-3.5 h-3.5" />
-                                )}
-                              </button>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => setSelectedSeatMatrix({
-                                college: { name: item.collegeName, code: item.collegeCode },
-                                branch: { name: item.branchName, choiceCode: item.choiceCode, tfwsChoiceCode: item.tfwsChoiceCode, intake: item.intake, tfwsSeats: item.tfwsSeats }
-                              })}
-                              className="px-2.5 py-1 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                            >
-                              <Layers className="w-3 h-3 text-primary" />
-                              <span>View Seat Matrix ({item.intake} Seats)</span>
-                            </button>
-                          </div>
-
-                        </div>
-
-                        {/* Right: Cutoff status & Probability badge */}
-                        <div className="sm:text-right space-y-2 shrink-0 pl-2 sm:pl-0">
-                          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-bold ${item.badgeColor}`}>
-                            <span>{item.statusText}</span>
-                          </div>
-                          
-                          <div>
-                            <div className="flex items-center sm:justify-end gap-1 text-[11px] text-muted-foreground">
-                              <span>Cutoff ({targetRound.toUpperCase()}):</span>
-                              <span className="font-bold text-foreground font-mono">{item.quotaLabel}</span>
-                            </div>
-
-                            <p className="text-lg font-extrabold text-foreground tabular-nums">
-                              {item.activeCutoff !== '-' ? `${item.activeCutoff}%` : '-'}
-                            </p>
-
-                            {/* Multi-Year Prediction & Confidence Band */}
-                            {item.blendedCutoff && item.blendedCutoff !== '-' && (
-                              <div className="text-[10px] text-muted-foreground flex items-center sm:justify-end gap-1 flex-wrap">
-                                <span className="px-1.5 py-0.5 rounded bg-muted font-medium text-foreground">
-                                  Blended: {item.blendedCutoff}%
-                                </span>
-                                {item.cutoffTrend === 'rising' && <span className="text-amber-600 font-bold">↑ Rising Cutoff</span>}
-                                {item.cutoffTrend === 'falling' && <span className="text-emerald-600 font-bold">↓ Falling Cutoff</span>}
-                                {item.cutoffTrend === 'stable' && <span className="text-muted-foreground">→ Stable</span>}
+                        return (
+                          <React.Fragment key={`${item.collegeId}-${item.branchId}-${idx}`}>
+                            {/* Inline Paywall / Upgrade CTA displayed right before choice #6 */}
+                            {idx === TEASER_LIMIT && allFilteredResults.length > TEASER_LIMIT && (
+                              <div className="my-4 p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-primary/10 to-transparent border-2 border-dashed border-primary/40 shadow-lg text-center space-y-3">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs">
+                                  <Lock className="w-3.5 h-3.5" />
+                                  <span>{allFilteredResults.length - TEASER_LIMIT} More Predicted College Matches Locked</span>
+                                </div>
+                                <h4 className="text-base font-extrabold text-foreground">
+                                  Unlock All {allFilteredResults.length} Eligible College Choices & Cutoff Trends
+                                </h4>
+                                <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                                  Upgrade to Counselor-Assisted Package to unlock complete multi-round cutoffs, auto-freeze safety audit, multi-year trends, and official DTE choice codes.
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={onOpenCounselorModal}
+                                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer inline-flex items-center gap-2"
+                                >
+                                  <Sparkles className="w-4 h-4 text-yellow-300" />
+                                  <span>Unlock All {allFilteredResults.length} Colleges (₹2,499)</span>
+                                </button>
                               </div>
                             )}
 
-                            <p className="text-[11px] font-semibold text-muted-foreground">
-                              {typeof item.percentileDiff === 'number' ? (
-                                item.percentileDiff >= 0 ? (
-                                  <span className="text-success">+{item.percentileDiff}% buffer</span>
-                                ) : (
-                                  <span className="text-accent">{item.percentileDiff}% gap</span>
-                                )
-                              ) : (
-                                <span className="text-muted-foreground">-</span>
-                              )}
-                            </p>
-                          </div>
-                        </div>
+                            {/* Table Row: Interactive for 1-5; Blurred Preview for 6+ */}
+                            <div 
+                              onClick={isLocked ? onOpenCounselorModal : undefined}
+                              className={`w-full p-3 rounded-2xl transition-all text-xs box-border ${
+                                isLocked
+                                  ? 'bg-muted/20 border border-dashed border-border/70 opacity-70 hover:opacity-90 hover:border-primary/50 cursor-pointer select-none'
+                                  : 'bg-card border border-border hover:border-primary hover:shadow-md'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 w-full">
+                                
+                                {/* Col 1: Pref Badge */}
+                                <div className="w-16 shrink-0 flex items-center gap-1.5">
+                                  {isLocked ? (
+                                    <div className="p-1.5 rounded-lg text-muted-foreground/40 bg-muted/40 flex items-center justify-center shrink-0 border border-border/40">
+                                      <Lock className="w-3.5 h-3.5" />
+                                    </div>
+                                  ) : (
+                                    <div className="w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs bg-primary/10 text-primary border border-primary/20">
+                                      #{idx + 1}
+                                    </div>
+                                  )}
+                                  {isLocked && (
+                                    <div className="w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs bg-muted text-muted-foreground border border-border">
+                                      #{idx + 1}
+                                    </div>
+                                  )}
+                                </div>
 
-                      </div>
+                                {/* Col 2: Institute / College Name */}
+                                <div className="flex-1 min-w-[220px]">
+                                  {isLocked ? (
+                                    <div className="blur-[4px] select-none pointer-events-none opacity-60">
+                                      <p className="font-bold text-foreground text-xs leading-tight">
+                                        {item.collegeName || 'Government / Autonomous Engineering College'}
+                                      </p>
+                                      <span className="text-[10px] text-muted-foreground">{item.city || 'Maharashtra'}</span>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <p className="font-bold text-foreground text-xs leading-tight truncate" title={item.collegeName}>
+                                        {item.collegeName}
+                                      </p>
+                                      <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                                        {item.city || item.homeUniversity || 'Maharashtra'}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
 
-                      {/* Bottom Info Bar: Multi-Round Cutoffs & Actions */}
-                      <div className="mt-4 pt-3 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs pl-2">
-                        
-                        {/* Round Breakdown */}
-                        <div className="flex items-center gap-2 flex-wrap text-muted-foreground">
-                          <span>Multi-Round Trend:</span>
-                          <div className="flex items-center gap-1.5 font-mono text-[11px] flex-wrap">
-                            <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">
-                              R1: {item.r1Cutoff !== '-' ? `${item.r1Cutoff}%` : '-'}
-                            </span>
-                            <span>→</span>
-                            <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">
-                              R2: {item.r2Cutoff !== '-' ? `${item.r2Cutoff}%` : '-'}
-                            </span>
-                            <span>→</span>
-                            <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">
-                              R3: {item.r3Cutoff !== '-' ? `${item.r3Cutoff}%` : '-'}
-                            </span>
-                            {item.r4Cutoff && item.r4Cutoff !== '-' && (
-                              <>
-                                <span>→</span>
-                                <span className="px-1.5 py-0.5 rounded bg-muted font-bold text-foreground">
-                                  R4: {item.r4Cutoff}%
-                                </span>
-                              </>
-                            )}
-                            {item.jeeCutoff && item.jeeCutoff !== '-' && (
-                              <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold ml-1">
-                                JEE: {item.jeeCutoff}%
-                              </span>
-                            )}
-                          </div>
-                        </div>
+                                {/* Col 3: Branch Discipline */}
+                                <div className="w-48 shrink-0 min-w-0">
+                                  {isLocked ? (
+                                    <p className="font-semibold text-emerald-600/60 dark:text-emerald-400/60 text-xs blur-[4px] select-none pointer-events-none opacity-60 truncate">
+                                      {item.branchName || 'Computer Engineering / AI & Data Science'}
+                                    </p>
+                                  ) : (
+                                    <p className="font-semibold text-emerald-600 dark:text-emerald-400 text-xs truncate" title={item.branchName}>
+                                      {item.branchName}
+                                    </p>
+                                  )}
+                                </div>
 
-                        {/* Placements & Region */}
-                        <div className="flex items-center gap-4 text-muted-foreground">
-                          {item.city && (
-                            <div>
-                              <span>City: </span>
-                              <strong className="text-foreground">{item.city}</strong>
+                                {/* Col 4: Choice Code */}
+                                <div className="w-28 shrink-0 text-center">
+                                  {isLocked ? (
+                                    <code className="font-mono text-muted-foreground/60 font-bold text-xs bg-muted/60 px-2 py-0.5 rounded border border-border/40 inline-block blur-[3px] select-none">
+                                      ••••••••••
+                                    </code>
+                                  ) : (
+                                    <div className="inline-flex items-center gap-1 bg-muted/80 px-2 py-0.5 rounded border border-border/60">
+                                      <code className="font-mono text-foreground font-bold text-xs whitespace-nowrap">
+                                        {item.choiceCode}
+                                      </code>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleCopyChoiceCode(item.choiceCode);
+                                        }}
+                                        className="text-muted-foreground hover:text-foreground cursor-pointer"
+                                        title="Copy Choice Code"
+                                      >
+                                        {copiedCode === item.choiceCode ? (
+                                          <Check className="w-3 h-3 text-success" />
+                                        ) : (
+                                          <Copy className="w-3 h-3" />
+                                        )}
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Col 5: Cutoff % */}
+                                <div className="w-20 shrink-0 text-right">
+                                  {isLocked ? (
+                                    <span className="font-bold text-muted-foreground/60 text-xs blur-[3px] select-none">
+                                      ••.•%
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <span className="font-black text-foreground text-xs block whitespace-nowrap">
+                                        {item.activeCutoff !== '-' ? `${item.activeCutoff}%` : '-'}
+                                      </span>
+                                      <span className="text-[9px] text-muted-foreground">
+                                        {item.quotaLabel}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+
+                                {/* Col 6: Region & Status */}
+                                <div className="w-24 shrink-0 text-center flex flex-col items-center justify-center gap-0.5">
+                                  {isLocked ? (
+                                    <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
+                                      <Lock className="w-2.5 h-2.5" /> Unlock
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <span className="text-[10px] text-muted-foreground font-medium uppercase">
+                                        {item.homeUniversity || 'SPPU'}
+                                      </span>
+                                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 border ${item.badgeColor}`}>
+                                        {item.statusText}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+
+                              </div>
                             </div>
-                          )}
-                          {item.avgPackage && item.avgPackage !== '-' && (
-                            <div>
-                              <span>Avg CTC: </span>
-                              <strong className="text-foreground">{item.avgPackage}</strong>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Add to Shortlist Button */}
-                        <button
-                          type="button"
-                          onClick={() => isAdded ? handleRemoveFromShortlist(item.choiceCode) : handleAddToShortlist(item)}
-                          className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
-                            isAdded
-                              ? 'bg-success/15 text-success border border-success/30 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30'
-                              : 'bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-white'
-                          }`}
-                        >
-                          {isAdded ? (
-                            <>
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Added to Mock Form</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="w-3.5 h-3.5" />
-                              <span>Add to Choice List</span>
-                            </>
-                          )}
-                        </button>
-
-                      </div>
-
-                    </div>
-                  );
-                })}
-
-                {/* HIGH-CONVERTING UNLOCK GATE CARD */}
-                {remainingCount > 0 && (
-                  <div className="relative rounded-3xl border-2 border-primary/30 p-8 text-center overflow-hidden bg-linear-to-b from-card via-card/95 to-primary/5 shadow-xl animate-fade-in">
-                    {/* Background decorative lock glow */}
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-primary/10 rounded-full blur-3xl -z-10 pointer-events-none" />
-
-                    <div className="max-w-xl mx-auto space-y-4">
-                      <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center mx-auto shadow-glow">
-                        <Lock className="w-6 h-6" />
-                      </div>
-
-                      <div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs mb-2">
-                          <Sparkles className="w-3.5 h-3.5 text-accent" />
-                          <span>+{remainingCount} More Eligible Choices Available</span>
-                        </div>
-                        <h3 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-                          Unlock Your Complete 300-Choice Option Form
-                        </h3>
-                        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                          You are viewing a preview of 5 colleges. Unlock all <strong className="text-foreground">{allFilteredResults.length} matching colleges</strong>, Auto-Freeze risk analysis, and pre-submission audit certificate.
-                        </p>
-                      </div>
-
-                      {/* Benefits Matrix */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs pt-2">
-                        <div className="p-2.5 rounded-xl bg-background border border-border flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                          <span>Complete Safe / Moderate / Ambitious distribution</span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-background border border-border flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                          <span>Auto-Freeze fatal mistake protection</span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-background border border-border flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                          <span>1-Click DTE Choice Code sequence copy</span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-background border border-border flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                          <span>ARC Document Vault & Scrutiny checklist</span>
-                        </div>
-                      </div>
-
-                      {/* Dual CTA Actions */}
-                      <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
-                        <button
-                          type="button"
-                          onClick={onOpenCounselorModal}
-                          className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 shadow-glow transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Zap className="w-4 h-4" />
-                          <span>Unlock All Choices & Book Free Strategy Call</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleTriggerUnlock}
-                          className="w-full sm:w-auto px-5 py-3.5 rounded-xl text-xs font-bold text-foreground bg-background hover:bg-muted border border-border transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Lock className="w-3.5 h-3.5 text-primary" />
-                          <span>Already Enrolled? Sign In</span>
-                        </button>
-                      </div>
+                          </React.Fragment>
+                        );
+                      })}
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             )}
-
-            {/* Need Human Review Banner */}
-            <div className="p-5 rounded-2xl bg-linear-to-r from-primary/10 via-secondary to-accent/10 border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <PhoneCall className="w-4 h-4 text-primary" />
-                  Want a Certified Counselor to Sanity-Check This List?
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  Avoid fatal Auto-Freeze mistakes before locking on DTE portal.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onOpenCounselorModal}
-                className="px-4 py-2 text-xs font-bold rounded-xl text-white bg-primary hover:bg-primary/90 shadow-sm shrink-0 cursor-pointer"
-              >
-                Book 1-on-1 Review
-              </button>
-            </div>
 
           </div>
 
