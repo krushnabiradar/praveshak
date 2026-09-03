@@ -4,7 +4,7 @@ import { ChoiceList } from '../models/ChoiceList.js';
 import { CounselorBooking } from '../models/CounselorBooking.js';
 import { PdfDocument } from '../models/PdfDocument.js';
 import { PdfParserService, resolvePdfFilePath } from '../services/pdfParser.service.js';
-import { cloudinary } from '../config/cloudinary.js';
+import { RetentionService } from '../services/retention.service.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -229,17 +229,15 @@ export const uploadYearlyPdf = async (req, res) => {
       title 
     } = req.body;
     
-    const targetYear = academicYear || year || '2025-26';
+    const targetYear = academicYear || year || '2026-27';
     const sizeInMb = (req.file.size / (1024 * 1024)).toFixed(2);
-
-    // Cloudinary stores the file and returns a CDN URL in req.file.path
-    const fileUrl = req.file.path || req.file.secure_url || `/uploads/${req.file.filename}`;
-    const cloudinaryPublicId = req.file.filename || req.file.public_id || '';
+    const localFileUrl = `/uploads/${targetYear}/${req.file.filename}`;
+    const localFilePath = req.file.path;
 
     let parseResult = null;
     try {
       parseResult = await PdfParserService.parseAndSyncPdf(
-        fileUrl,  // URL or local path - parser handles both
+        localFilePath,
         targetYear, 
         pdfType, 
         roundKey, 
@@ -252,7 +250,7 @@ export const uploadYearlyPdf = async (req, res) => {
     const pdfDoc = await PdfDocument.findOneAndUpdate(
       { academicYear: targetYear, pdfType, roundKey },
       {
-        filename: cloudinaryPublicId,
+        filename: req.file.filename,
         originalName: req.file.originalname,
         academicYear: targetYear,
         examType,
@@ -262,8 +260,8 @@ export const uploadYearlyPdf = async (req, res) => {
         title: title || `Official AY ${targetYear} ${pdfType} (${examType.toUpperCase()}) PDF`,
         fileSize: `${sizeInMb} MB`,
         sizeBytes: req.file.size,
-        filePath: fileUrl,  // Store CDN URL as the file path
-        fileUrl,
+        filePath: localFilePath,
+        fileUrl: localFileUrl,
         status: parseResult?.success ? 'parsed_and_live' : 'stored_and_indexed',
         parsedStats: {
           institutesCount: parseResult?.institutesProcessed || 0,
@@ -276,6 +274,11 @@ export const uploadYearlyPdf = async (req, res) => {
       { upsert: true, new: true }
     );
 
+    // Trigger rolling 3-Year data window check & auto-pruning in background
+    RetentionService.autoPruneOldYears(targetYear).catch(pruneErr => {
+      console.warn('Background Retention auto-prune notice:', pruneErr.message);
+    });
+
     return res.status(201).json({
       success: true,
       message: `Official ${roundLabel || pdfType} PDF for Academic Year ${targetYear} uploaded and parsed successfully!`,
@@ -283,6 +286,7 @@ export const uploadYearlyPdf = async (req, res) => {
       parseResult
     });
   } catch (error) {
+    console.error('uploadYearlyPdf error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -300,10 +304,10 @@ export const previewPdfUpload = async (req, res) => {
       examType = 'mht_cet'
     } = req.body;
 
-    // Use Cloudinary CDN URL (req.file.path) for parsing
-    const fileUrl = req.file.path || req.file.secure_url || `/uploads/${req.file.filename}`;
+    const localFileUrl = `/uploads/${academicYear}/${req.file.filename}`;
+    const localFilePath = req.file.path;
     const previewData = await PdfParserService.previewPdf(
-      fileUrl,
+      localFilePath,
       academicYear,
       pdfType,
       roundKey,
@@ -316,8 +320,8 @@ export const previewPdfUpload = async (req, res) => {
       file: {
         filename: req.file.filename || req.file.public_id,
         originalName: req.file.originalname,
-        filePath: fileUrl,
-        fileUrl,
+        filePath: localFilePath,
+        fileUrl: localFileUrl,
         academicYear,
         pdfType,
         roundKey,
@@ -427,6 +431,11 @@ export const commitPdf = async (req, res) => {
       { upsert: true, new: true }
     );
 
+    // Trigger rolling 3-Year data window check & auto-pruning in background
+    RetentionService.autoPruneOldYears(academicYear).catch(pruneErr => {
+      console.warn('Background Retention auto-prune notice on commit:', pruneErr.message);
+    });
+
     return res.json({
       success: true,
       message: `Successfully parsed and synchronized ${parseResult.institutesProcessed} institutes and ${parseResult.branchesAddedOrUpdated} choice codes into MongoDB!`,
@@ -476,14 +485,19 @@ export const deleteStoredPdf = async (req, res) => {
       return res.status(404).json({ success: false, message: 'PDF record not found.' });
     }
 
-    // If stored on Cloudinary
-    if (doc.filename && doc.filePath?.includes('cloudinary.com')) {
-      try {
-        await cloudinary.uploader.destroy(doc.filename, { resource_type: 'raw' });
-      } catch (cErr) {
-        console.warn('Cloudinary delete notice:', cErr.message);
+    // Delete physical local file from uploads
+    const filename = doc.filename || (doc.filePath ? path.basename(doc.filePath) : null);
+    if (filename) {
+      const uploadDir = path.resolve(__dirname, '../../uploads');
+      const directPath = path.resolve(uploadDir, filename);
+      if (fs.existsSync(directPath) && fs.statSync(directPath).isFile()) {
+        try {
+          fs.unlinkSync(directPath);
+        } catch (err) {
+          console.warn('Could not delete physical file from disk:', err.message);
+        }
       }
-    } else if (doc.filePath && fs.existsSync(doc.filePath)) {
+    } else if (doc.filePath && fs.existsSync(doc.filePath) && fs.statSync(doc.filePath).isFile()) {
       try {
         fs.unlinkSync(doc.filePath);
       } catch (err) {

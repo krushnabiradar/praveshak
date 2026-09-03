@@ -168,6 +168,9 @@ export function generateAutoBalancedChoiceList({
     const suffix = resolveHOSSuffix(homeUniversity, college.homeUniversity, isAutonomous);
 
     (college.branches || []).forEach(branch => {
+      // Strictly exclude branches that do not participate in the active Seat Matrix
+      if (branch.activeInSeatMatrix === false) return;
+
       const branchKey = getBranchKey(branch.name, branch.choiceCode);
 
       // Determine evaluation passes

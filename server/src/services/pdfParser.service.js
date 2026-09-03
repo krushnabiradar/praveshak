@@ -50,16 +50,28 @@ export const resolvePdfFilePath = (filePathOrUrl) => {
     if (fs.existsSync(directPath)) return path.resolve(directPath);
   }
 
-  // 2. Dynamic directory scan (matches any year or uploaded file by name without hardcoding)
+  // 2. Dynamic directory and subfolder scan (matches any year subfolder without hardcoding)
   for (const dir of searchDirs) {
     if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
       try {
-        const files = fs.readdirSync(dir);
-        for (const file of files) {
-          if (!file.toLowerCase().endsWith('.pdf')) continue;
-          const lowerFile = file.toLowerCase();
-          if (lowerFile === base.toLowerCase() || lowerFile.includes(cleanName) || cleanName.includes(lowerFile)) {
-            return path.resolve(dir, file);
+        const entries = fs.readdirSync(dir, { withFileTypes: true });
+        for (const entry of entries) {
+          if (entry.isFile() && entry.name.toLowerCase().endsWith('.pdf')) {
+            const lowerFile = entry.name.toLowerCase();
+            if (lowerFile === base.toLowerCase() || lowerFile.includes(cleanName) || cleanName.includes(lowerFile)) {
+              return path.resolve(dir, entry.name);
+            }
+          } else if (entry.isDirectory()) {
+            // Check inside year subfolder (e.g. uploads/2026-27/)
+            const subDir = path.join(dir, entry.name);
+            const subFiles = fs.readdirSync(subDir);
+            for (const sf of subFiles) {
+              if (!sf.toLowerCase().endsWith('.pdf')) continue;
+              const lowerSubFile = sf.toLowerCase();
+              if (lowerSubFile === base.toLowerCase() || lowerSubFile.includes(cleanName) || cleanName.includes(lowerSubFile)) {
+                return path.resolve(subDir, sf);
+              }
+            }
           }
         }
       } catch {
@@ -308,8 +320,8 @@ export class PdfParserService {
       let upsertCount = 0;
       let branchCount = 0;
 
-      // Pre-fetch all existing colleges into a map for high performance
-      const existingCollegesList = await College.find({});
+      // Pre-fetch all existing colleges into a map as plain JS objects for high performance
+      const existingCollegesList = await College.find({}).lean();
       const existingMap = new Map(existingCollegesList.map(c => [c.code, c]));
 
       const bulkOps = [];
@@ -339,6 +351,9 @@ export class PdfParserService {
                 targetBranch.pwdSeats = newB.pwdSeats ?? targetBranch.pwdSeats;
                 targetBranch.defSeats = newB.defSeats ?? targetBranch.defSeats;
                 targetBranch.seatBreakdown = newB.seatBreakdown || targetBranch.seatBreakdown;
+                targetBranch.activeInSeatMatrix = true;
+                targetBranch.seatMatrixYear = academicYear;
+                existing.activeInSeatMatrix = true;
               } else if (isAI) {
                 if (!targetBranch.cutoffs.AI) targetBranch.cutoffs.AI = {};
                 Object.assign(targetBranch.cutoffs.AI, newB.cutoffs.AI || {});
@@ -355,28 +370,26 @@ export class PdfParserService {
                 targetBranch.cutoffs = existingCutoffs;
               }
 
-              // Multi-Year Historical Snapshot Preservation
-              if (!targetBranch.historicalCutoffs) targetBranch.historicalCutoffs = new Map();
-              const currentYearData = targetBranch.historicalCutoffs.get(academicYear) || {};
+              // Multi-Year Historical Snapshot Preservation (Clean JSON Object)
+              if (!targetBranch.historicalCutoffs || typeof targetBranch.historicalCutoffs !== 'object' || targetBranch.historicalCutoffs instanceof Map) {
+                targetBranch.historicalCutoffs = {};
+              }
+              const currentYearData = { ...(targetBranch.historicalCutoffs[academicYear] || {}) };
               if (isAI) {
-                currentYearData.AI = { ...(currentYearData.AI || {}), ...(newB.cutoffs.AI || {}) };
+                currentYearData.AI = { ...(currentYearData.AI || {}), ...(newB.cutoffs?.AI || {}) };
               } else if (isDiploma) {
-                currentYearData.DIPLOMA = { ...(currentYearData.DIPLOMA || {}), ...(newB.cutoffs.DIPLOMA || {}) };
-              // A1: Write per-category cutoffs into historicalCutoffs[year][categoryKey]
-              // This is the primary source of truth read by blendEngine.js
+                currentYearData.DIPLOMA = { ...(currentYearData.DIPLOMA || {}), ...(newB.cutoffs?.DIPLOMA || {}) };
               } else if (!isSeatMatrix) {
                 for (const [cat, roundData] of Object.entries(newB.cutoffs || {})) {
                   if (!currentYearData[cat]) currentYearData[cat] = {};
                   Object.assign(currentYearData[cat], roundData);
                 }
               }
-              targetBranch.historicalCutoffs.set(academicYear, currentYearData);
+              targetBranch.historicalCutoffs[academicYear] = currentYearData;
 
-              // A5: Sync flat cutoffs cache from historicalCutoffs when year is same or newer
+              // Sync flat cutoffs cache from historicalCutoffs when year is same or newer
               if (!existing.activeYear || academicYear >= existing.activeYear) {
                 existing.activeYear = academicYear;
-                // Mirror this year's parsed cutoffs into the flat cutoffs field for
-                // backward-compat with any code still reading branch.cutoffs directly
                 const currentCutoffs = targetBranch.cutoffs || {};
                 for (const [cat, roundData] of Object.entries(newB.cutoffs || {})) {
                   if (!currentCutoffs[cat]) currentCutoffs[cat] = {};
@@ -385,6 +398,14 @@ export class PdfParserService {
                 targetBranch.cutoffs = currentCutoffs;
               }
             } else {
+              // Initialize historicalCutoffs for new branch
+              if (!newB.historicalCutoffs) newB.historicalCutoffs = {};
+              if (!isSeatMatrix) {
+                newB.historicalCutoffs[academicYear] = JSON.parse(JSON.stringify(newB.cutoffs || {}));
+              }
+              newB.activeYear = academicYear;
+              newB.activeInSeatMatrix = isSeatMatrix ? true : (newB.activeInSeatMatrix !== false);
+              if (isSeatMatrix) newB.seatMatrixYear = academicYear;
               existing.branches.push(newB);
               branchCount++;
             }
@@ -392,11 +413,29 @@ export class PdfParserService {
           bulkOps.push({
             updateOne: {
               filter: { _id: existing._id },
-              update: { $set: { branches: existing.branches } }
+              update: { 
+                $set: { 
+                  branches: existing.branches, 
+                  activeYear: existing.activeYear || academicYear,
+                  activeInSeatMatrix: isSeatMatrix ? true : (existing.activeInSeatMatrix !== false)
+                } 
+              }
             }
           });
           upsertCount++;
         } else {
+          // Initialize historicalCutoffs on all branches for new college
+          collegeData.activeYear = academicYear;
+          collegeData.activeInSeatMatrix = isSeatMatrix ? true : true;
+          for (const b of (collegeData.branches || [])) {
+            if (!b.historicalCutoffs) b.historicalCutoffs = {};
+            if (!isSeatMatrix) {
+              b.historicalCutoffs[academicYear] = JSON.parse(JSON.stringify(b.cutoffs || {}));
+            }
+            b.activeYear = academicYear;
+            b.activeInSeatMatrix = isSeatMatrix ? true : true;
+            if (isSeatMatrix) b.seatMatrixYear = academicYear;
+          }
           bulkOps.push({
             insertOne: {
               document: collegeData

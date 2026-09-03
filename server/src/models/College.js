@@ -137,13 +137,14 @@ const BranchSchema = new mongoose.Schema({
   // Prevents older data from overwriting newer on re-import (A5 fix)
   activeYear: { type: String, default: '2025-26', index: true },
   // Multi-Year Historical Cutoffs — primary source of truth for blendEngine
-  // Structure: Map<year, Map<categoryKey, { r1, r1_rank, r2, r2_rank, r3, r3_rank, r4, r4_rank }>>
-  // e.g. historicalCutoffs.get('2025-26')?.OPEN_H?.r1 === 97.2
+  // Structure: { "2025-26": { OPEN_H: { r1: 97.2, r1_rank: 1200 }, ... }, "2024-25": { ... } }
   historicalCutoffs: {
-    type: Map,
-    of: mongoose.Schema.Types.Mixed,
-    default: {}
-  }
+    type: mongoose.Schema.Types.Mixed,
+    default: () => ({})
+  },
+  // Whether this branch participates in the active academic year's official Seat Matrix
+  activeInSeatMatrix: { type: Boolean, default: true, index: true },
+  seatMatrixYear: { type: String, default: '' }
 });
 
 const CollegeSchema = new mongoose.Schema({
@@ -165,6 +166,8 @@ const CollegeSchema = new mongoose.Schema({
   counselorNote: { type: String, default: '' },
   isMinority: { type: Boolean, default: false },
   minorityType: { type: String, default: 'None' },
+  activeYear: { type: String, default: '2025-26', index: true },
+  activeInSeatMatrix: { type: Boolean, default: true, index: true },
   tags: [{ type: String }],
   branches: [BranchSchema]
 }, {

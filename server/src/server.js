@@ -63,13 +63,13 @@ app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// Dynamic PDF Stream Fallback & Static Serving
-app.get(['/app/server/uploads/:filename', '/app/uploads/:filename'], (req, res) => {
-  res.redirect(`/uploads/${req.params.filename}`);
+// Dynamic PDF Stream Fallback & Static Serving (Supports nested year folders e.g. /uploads/2026-27/file.pdf)
+app.get(['/app/server/uploads/*', '/app/uploads/*'], (req, res) => {
+  res.redirect(`/uploads/${req.params[0]}`);
 });
-app.get('/uploads/:filename', (req, res, next) => {
-  const filename = req.params.filename;
-  const resolved = resolvePdfFilePath(filename);
+app.get(['/uploads/:filename', '/uploads/:year/:filename'], (req, res, next) => {
+  const target = req.params.year ? `${req.params.year}/${req.params.filename}` : req.params.filename;
+  const resolved = resolvePdfFilePath(target);
   if (resolved) {
     if (resolved.startsWith('http://') || resolved.startsWith('https://')) {
       return res.redirect(resolved);

@@ -12,6 +12,7 @@ import {
   Filter
 } from 'lucide-react';
 import { adminAPI } from '../../api/apiClient';
+import { getFullPdfUrl } from '../../utils/academicYear';
 
 const ALL_CATEGORY_META = [
   // Primary General Quotas
@@ -119,9 +120,7 @@ export default function PdfParserPreviewModal({
     }
   };
 
-  const previewUrl = file?.fileUrl 
-    ? (file.fileUrl.startsWith('http') ? file.fileUrl : `/uploads/${file.fileUrl.split(/[/\\]/).pop()}`)
-    : '';
+  const previewUrl = getFullPdfUrl(file?.fileUrl || file?.filePath);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">

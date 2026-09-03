@@ -12,20 +12,22 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Resilient Disk Storage (Guaranteed 100% reliability in Docker/Easypanel without depending on external CDN keys)
+// Resilient Year-Partitioned Disk Storage (e.g. server/uploads/2026-27/CAP1_timestamp_file.pdf)
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+    const rawYear = (req.body && (req.body.academicYear || req.body.year)) || '2026-27';
+    // Format year folder name cleanly e.g. "2026-27"
+    const yearFolder = String(rawYear).trim();
+    const targetDir = path.resolve(uploadDir, yearFolder);
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
     }
-    cb(null, uploadDir);
+    cb(null, targetDir);
   },
   filename: (req, file, cb) => {
     const pdfType = (req.body && req.body.pdfType) || 'CAP';
-    const year = (req.body && (req.body.academicYear || req.body.year)) || '2026';
-    const cleanYear = String(year).replace(/[^a-zA-Z0-9_-]/g, '_');
     const safeOriginal = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, '_');
-    const uniqueName = `${cleanYear}_${pdfType}_${Date.now()}_${safeOriginal}`;
+    const uniqueName = `${pdfType}_${Date.now()}_${safeOriginal}`;
     cb(null, uniqueName);
   }
 });

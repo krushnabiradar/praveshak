@@ -2,7 +2,7 @@ import { College } from '../models/College.js';
 
 export const getColleges = async (req, res) => {
   try {
-    const { region, university, district, city, search, limit = 1000 } = req.query;
+    const { region, university, district, city, search, limit = 1000, includeInactive } = req.query;
 
     let query = {};
     if (university && university !== 'all') {
@@ -105,12 +105,24 @@ export const getColleges = async (req, res) => {
       }
     }
 
-    const colleges = await College.find(query).limit(parseInt(limit));
+    if (includeInactive !== 'true') {
+      query.activeInSeatMatrix = { $ne: false };
+    }
+
+    const colleges = await College.find(query).limit(parseInt(limit)).lean();
+
+    const activeColleges = colleges.map(col => {
+      if (includeInactive === 'true') return col;
+      return {
+        ...col,
+        branches: (col.branches || []).filter(b => b.activeInSeatMatrix !== false)
+      };
+    }).filter(col => col.branches && col.branches.length > 0);
 
     return res.json({
       success: true,
-      count: colleges.length,
-      data: colleges
+      count: activeColleges.length,
+      data: activeColleges
     });
   } catch (error) {
     console.error('Error fetching colleges from DB:', error);

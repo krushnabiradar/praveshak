@@ -109,6 +109,9 @@ export function calculateEligibility({
                            (college.name || '').toLowerCase().includes('pict');
 
     (college.branches || []).forEach(branch => {
+      // Exclude branches that do not participate in the active Seat Matrix
+      if (branch.activeInSeatMatrix === false) return;
+
       if (branchFilter && branchFilter !== 'all' && branchFilter !== 'ALL') {
         const bName = (branch.name || '').toLowerCase();
         const f = String(branchFilter).toLowerCase();
@@ -237,19 +240,21 @@ export function calculateEligibility({
 
         let seatCode = isTFWSMode ? 'TFWS' : (['PWD','DEF','AI','DIPLOMA','EWS'].includes(testedKey) ? testedKey : `${isLadies ? 'L' : 'G'}${normCat}${seatType}`);
 
-        // Extract multi-year exact cutoffs and ranks across all available academic years
-        const defaultYears = ['2026-27', '2025-26', '2024-25'];
-        const existingYears = new Set(defaultYears);
+        // Extract multi-year exact cutoffs and ranks dynamically from actual stored data
+        const existingYears = new Set();
         if (branch.historicalCutoffs) {
           if (typeof branch.historicalCutoffs.keys === 'function') {
-            for (const k of branch.historicalCutoffs.keys()) existingYears.add(k);
+            for (const k of branch.historicalCutoffs.keys()) if (k) existingYears.add(k);
           } else if (typeof branch.historicalCutoffs === 'object') {
-            for (const k of Object.keys(branch.historicalCutoffs)) existingYears.add(k);
+            for (const k of Object.keys(branch.historicalCutoffs)) if (k) existingYears.add(k);
           }
         }
+        if (branch.activeYear) existingYears.add(branch.activeYear);
         if (college.activeYear) existingYears.add(college.activeYear);
 
-        const sortedYears = Array.from(existingYears).sort().reverse().slice(0, 3);
+        // Sort descending so most recent stored years appear first (e.g. 2025-26, 2024-25, 2023-24)
+        const sortedYears = Array.from(existingYears).sort().reverse();
+        const effectiveLatestYear = sortedYears[0] || college.activeYear || '2025-26';
         const yearlyHistory = [];
 
         sortedYears.forEach(yr => {
@@ -258,7 +263,7 @@ export function calculateEligibility({
             : branch.historicalCutoffs?.[yr];
 
           const catData = yrData?.[testedKey] || yrData?.[normCat] || yrData?.['OPEN'] || null;
-          const sourceData = catData || (yr === (college.activeYear || '2026-27') ? fallbackObj : null);
+          const sourceData = catData || (yr === effectiveLatestYear ? fallbackObj : null);
 
           const r1 = sourceData?.r1 !== undefined && sourceData.r1 !== null ? sourceData.r1 : '-';
           const r2 = sourceData?.r2 !== undefined && sourceData.r2 !== null ? sourceData.r2 : '-';
@@ -277,9 +282,9 @@ export function calculateEligibility({
           const drop = !isNaN(r1Num) && !isNaN(r4Num) ? (r1Num - r4Num).toFixed(2) : !isNaN(r1Num) && !isNaN(r3Num) ? (r1Num - r3Num).toFixed(2) : !isNaN(r1Num) && !isNaN(r2Num) ? (r1Num - r2Num).toFixed(2) : null;
 
           const hasData = (r1 !== '-' && r1 !== undefined) || (r2 !== '-' && r2 !== undefined) || (r3 !== '-' && r3 !== undefined) || (r4 !== '-' && r4 !== undefined);
-          const isCurrentYear = yr === (college.activeYear || '2026-27');
+          const isCurrentYear = yr === effectiveLatestYear;
 
-          if (hasData || isCurrentYear) {
+          if (hasData) {
             yearlyHistory.push({
               year: yr,
               isCurrent: isCurrentYear,

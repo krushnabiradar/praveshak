@@ -37,6 +37,7 @@ import PdfParserPreviewModal from './PdfParserPreviewModal';
 import TeleCounselorWorkbench from '../common/TeleCounselorWorkbench';
 import { adminAPI, bookingAPI } from '../../api/apiClient';
 import { getUrlNavigationState, updateUrlNavigation } from '../../utils/urlRouter';
+import { getCurrentAcademicYear, getAvailableAcademicYears, getFullPdfUrl } from '../../utils/academicYear';
 
 export default function AdminDashboard({ onExitAdminDashboard }) {
   const [activeTab, setActiveTabState] = useState(() => {
@@ -62,8 +63,8 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
   }, []);
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [selectedYear, setSelectedYear] = useState('2025-26');
-  const [availableYears, setAvailableYears] = useState(['2027-28', '2026-27', '2025-26', '2024-25', '2023-24']);
+  const [selectedYear, setSelectedYear] = useState(() => getCurrentAcademicYear());
+  const [availableYears, setAvailableYears] = useState(() => getAvailableAcademicYears());
   const [isIngesting, setIsIngesting] = useState(false);
   const [ingestSuccess, setIngestSuccess] = useState(false);
   const [showAddCounselorModal, setShowAddCounselorModal] = useState(false);
@@ -76,8 +77,8 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
   const [registryFilterYear, setRegistryFilterYear] = useState('all');
 
   const registryYears = useMemo(() => {
-    const years = new Set(['2026-27', '2025-26', '2024-25']);
-    (availableYears || []).forEach(y => years.add(y));
+    const defaultDynamic = getAvailableAcademicYears(availableYears);
+    const years = new Set(defaultDynamic);
     (storedPdfsRegistry || []).forEach(d => {
       if (d.academicYear) years.add(d.academicYear);
     });
@@ -85,13 +86,13 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
   }, [availableYears, storedPdfsRegistry]);
 
   // New Custom PDF Form State
-  const [customPdfForm, setCustomPdfForm] = useState({
-    academicYear: '2025-26',
+  const [customPdfForm, setCustomPdfForm] = useState(() => ({
+    academicYear: getCurrentAcademicYear(),
     examType: 'mht_cet',
     roundKey: 'r1',
     roundLabel: 'CAP Round 1 Cutoff PDF',
     pdfType: 'CAP1'
-  });
+  }));
 
   const [activeUploadingSlot, setActiveUploadingSlot] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -399,13 +400,13 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
 
     try {
       const formData = new FormData();
-      formData.append('pdf', file);
-      formData.append('academicYear', customPdfForm.academicYear);
+      formData.append('academicYear', customPdfForm.academicYear || selectedYear);
       formData.append('pdfType', customPdfForm.pdfType);
       formData.append('roundKey', customPdfForm.roundKey);
       formData.append('roundLabel', customPdfForm.roundLabel);
       formData.append('examType', customPdfForm.examType);
-      formData.append('title', `${customPdfForm.roundLabel} (${customPdfForm.academicYear})`);
+      formData.append('title', `${customPdfForm.roundLabel} (${customPdfForm.academicYear || selectedYear})`);
+      formData.append('pdf', file);
 
       const res = await adminAPI.uploadPdf(formData, (percent) => {
         setUploadProgress(Math.min(90, Math.max(15, percent)));
@@ -893,7 +894,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                         <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
                           {doc.fileUrl && (
                             <a
-                              href={doc.fileUrl.startsWith('http') ? doc.fileUrl : doc.fileUrl.startsWith('/') ? doc.fileUrl : `/uploads/${doc.fileUrl}`}
+                              href={getFullPdfUrl(doc.fileUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
@@ -1021,7 +1022,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                                   </button>
                                   {doc.fileUrl && (
                                     <a
-                                      href={doc.fileUrl.startsWith('http') ? doc.fileUrl : doc.fileUrl.startsWith('/') ? doc.fileUrl : `/uploads/${doc.fileUrl}`}
+                                      href={getFullPdfUrl(doc.fileUrl)}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all"
