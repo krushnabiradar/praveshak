@@ -875,7 +875,7 @@ export class PdfParserService {
   /**
    * Parse Maharashtra DTE Seat Matrix PDF.
    * Extracts: intake, TFWS choice code + seats, EWS seats, PWD/DEF seats,
-   * and full category-wise seat breakdown table.
+   * and full category-wise seat breakdown table across all 2,307 choices.
    */
   static extractSeatMatrix(text) {
     const collegesMap = new Map();
@@ -884,9 +884,8 @@ export class PdfParserService {
     let currentCollege = null;
     let currentBranch = null;
 
-    // Regex patterns (preserves exact 4-5 digit institute code & 9-10 char choice code)
+    // Regex patterns (preserves exact 4-5 digit institute code & 9-10 char choice code with letter suffixes)
     const instRe      = /^(\d{4,5})\s*-\s*(.+)/;
-    const choiceRe    = /^(\d{9,10}[A-Za-z]?)\s+([A-Za-z][\w\s\(\),.\-&]+?)\s+(\d{1,4})\s+/;
     const tfwsRe      = /Tution Fee Waiver Scheme Choice Code:\s*(\d{9,10}[A-Za-z]*)\s*:\s*Seats:\s*(\d+)/i;
     const ewsRe       = /Economically Weaker Section \(EWS\) Seats:\s*(\d+)/i;
     const pwdRe       = /^PWD\s+([\d\s]+)/;
@@ -894,7 +893,6 @@ export class PdfParserService {
     const stateRowRe  = /^State Level\s+([\d\s]+)/;
 
     // Map seat table columns to categories (positions in State Level row)
-    // Format: OPEN(G) OPEN(L) SC(G) SC(L) ST(G) ST(L) VJ/DT(G) VJ/DT(L) NTB(G) NTB(L) NTC(G) NTC(L) NTD(G) NTD(L) OBC(G) OBC(L) SEBC(G) SEBC(L) Total
     const SEAT_CATS = ['OPEN_G','OPEN_L','SC_G','SC_L','ST_G','ST_L','VJ_DT_G','VJ_DT_L','NT1_G','NT1_L','NT2_G','NT2_L','NT3_G','NT3_L','OBC_G','OBC_L','SEBC_G','SEBC_L'];
 
     for (let i = 0; i < lines.length; i++) {
@@ -904,23 +902,22 @@ export class PdfParserService {
           line.includes('Provisional Seat Matrix') ||
           line.startsWith('-- ') ||
           line.startsWith('F:Only') ||
-          line.startsWith('Choice Code Course Name') ||
           line.startsWith('Category OPEN') ||
           line.startsWith('General / Ladies')) continue;
 
-      // 1. College header
+      // 1. College Header
       const instMatch = line.match(instRe);
       if (instMatch && !line.includes('Choice Code') && !line.includes('Status:')) {
         const code = instMatch[1];
         const name = instMatch[2].replace(/CAP Seats:.*$/i, '').replace(/\(Status:.*?\)/i, '').trim();
-        const { region, homeUni } = getRegionInfo(code, name);
+        const { region, homeUni, city } = getRegionInfo(code, name);
         const lower = name.toLowerCase();
 
         if (!collegesMap.has(code)) {
           currentCollege = {
             code, name,
             shortName: name.split(',')[0].trim(),
-            city: name.split(',')[1]?.trim() || region.toUpperCase(),
+            city,
             region, homeUniversity: homeUni,
             type: lower.includes('government') ? 'Government' : lower.includes('autonomous') ? 'Autonomous' : 'Private',
             branches: []
@@ -933,12 +930,40 @@ export class PdfParserService {
         continue;
       }
 
-      // 2. Branch choice code line: "0100219110 Civil Engineering 60 60 0 0 0 1"
-      const choiceMatch = line.match(choiceRe);
-      if (choiceMatch && currentCollege) {
-        const choiceCode = choiceMatch[1];
-        const branchName = choiceMatch[2].trim();
-        const intake = parseInt(choiceMatch[3]) || 60;
+      // 2. Choice Code line: starts with 9-10 char choice code (e.g. 0110791110, 0303337293LK)
+      const codeMatch = line.match(/^(\d{9,10}[A-Za-z]{0,2})\s*(.*)/);
+      if (codeMatch && currentCollege && (i > 0 && lines[i - 1].includes('Choice Code') || !line.includes('Tution'))) {
+        const choiceCode = codeMatch[1];
+        let remaining = codeMatch[2].trim();
+        let branchNameParts = [];
+        let intake = 60;
+
+        // Check if intake number is on this line or wrapped on subsequent lines
+        let intakeMatch = remaining.match(/(\d{1,4})\s+\d+\s+\d+/);
+        if (intakeMatch) {
+          intake = parseInt(intakeMatch[1]) || 60;
+          const namePart = remaining.replace(/\d{1,4}\s+\d+\s+\d+.*$/, '').trim();
+          if (namePart) branchNameParts.push(namePart);
+        } else {
+          if (remaining) branchNameParts.push(remaining);
+          // Look forward up to 3 lines for wrapped course name + intake
+          let j = i + 1;
+          while (j < lines.length && j <= i + 3 && !lines[j].startsWith('Category') && !lines[j].startsWith('State Level')) {
+            const nextL = lines[j];
+            const nextIntakeMatch = nextL.match(/^(\d{1,4})\s+\d+\s+\d+/) || nextL.match(/(\d{1,4})\s+\d+\s+\d+/);
+            if (nextIntakeMatch) {
+              intake = parseInt(nextIntakeMatch[1]) || 60;
+              const preText = nextL.replace(/\d{1,4}\s+\d+\s+\d+.*$/, '').trim();
+              if (preText) branchNameParts.push(preText);
+              break;
+            } else if (!nextL.includes(' - ') && !nextL.includes('Choice Code')) {
+              branchNameParts.push(nextL);
+            }
+            j++;
+          }
+        }
+
+        const branchName = branchNameParts.join(' ').replace(/\s+/g, ' ').trim() || 'Engineering Branch';
 
         const existsIdx = currentCollege.branches.findIndex(b => b.choiceCode === choiceCode);
         if (existsIdx === -1) {
@@ -964,7 +989,7 @@ export class PdfParserService {
 
       if (!currentBranch) continue;
 
-      // 3. EWS + TFWS on the same line: "Economically Weaker Section (EWS) Seats: 6 Tution Fee Waiver Scheme Choice Code: 0100219111T : Seats: 3"
+      // 3. EWS + TFWS
       const tfwsMatch = line.match(tfwsRe);
       if (tfwsMatch) {
         const rawCode = tfwsMatch[1].trim();
@@ -977,7 +1002,6 @@ export class PdfParserService {
       }
 
       // 4. State Level seat breakdown row
-      // "State Level 15 7 6 2 3 1 1 1 1 0 1 1 1 0 6 3 4 2 55"
       const stateMatch = line.match(stateRowRe);
       if (stateMatch) {
         const nums = stateMatch[1].trim().split(/\s+/).map(Number).filter(n => !isNaN(n));
@@ -989,7 +1013,7 @@ export class PdfParserService {
         continue;
       }
 
-      // 5. PWD seats row: "PWD 1 0 0 0 0 0 0 1 0 2"
+      // 5. PWD seats row
       const pwdMatch = line.match(pwdRe);
       if (pwdMatch) {
         const nums = pwdMatch[1].trim().split(/\s+/).map(Number);
@@ -997,7 +1021,7 @@ export class PdfParserService {
         continue;
       }
 
-      // 6. DEF seats row: "DEF 1 0 0 0 0 0 0 1 0 2"
+      // 6. DEF seats row
       const defMatch = line.match(defRe);
       if (defMatch) {
         const nums = defMatch[1].trim().split(/\s+/).map(Number);
