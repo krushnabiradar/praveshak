@@ -324,7 +324,27 @@ export class PdfParserService {
       const existingCollegesList = await College.find({}).lean();
       const existingMap = new Map(existingCollegesList.map(c => [c.code, c]));
 
+      // Build quick lookup sets for active Seat Matrix colleges and choice codes
+      const seatMatrixCollegeCodes = new Set();
+      const seatMatrixChoiceCodes = new Set();
+
+      if (isSeatMatrix) {
+        for (const c of parsedColleges) {
+          if (c.code) {
+            seatMatrixCollegeCodes.add(c.code);
+            seatMatrixCollegeCodes.add(c.code.replace(/^0+/, ''));
+          }
+          for (const b of (c.branches || [])) {
+            if (b.choiceCode) {
+              seatMatrixChoiceCodes.add(b.choiceCode);
+              seatMatrixChoiceCodes.add(b.choiceCode.replace(/^0+/, ''));
+            }
+          }
+        }
+      }
+
       const bulkOps = [];
+      const updatedCollegeIds = new Set();
 
       for (const collegeData of parsedColleges) {
         if (!collegeData.code || collegeData.branches.length === 0) continue;
@@ -333,12 +353,30 @@ export class PdfParserService {
         let existing = existingMap.get(collegeData.code) || existingMap.get(cleanCode) || existingMap.get('0' + cleanCode);
         if (existing) {
           existing.code = collegeData.code; // sync exact PDF format
+          updatedCollegeIds.add(String(existing._id));
+
+          // If this is a Seat Matrix commit, first mark all existing branches in this college as inactive
+          // then active ones in the parsed Seat Matrix will be flagged activeInCurrentSeatMatrix = true
+          if (isSeatMatrix) {
+            for (const oldB of (existing.branches || [])) {
+              const cleanOld = (oldB.choiceCode || '').replace(/^0+/, '');
+              const inNewMatrix = collegeData.branches.some(nb => 
+                nb.choiceCode === oldB.choiceCode || nb.choiceCode.replace(/^0+/, '') === cleanOld
+              );
+              if (!inNewMatrix) {
+                oldB.activeInSeatMatrix = false;
+                oldB.activeInCurrentSeatMatrix = false;
+              }
+            }
+          }
+
           for (const newB of collegeData.branches) {
             const cleanNewChoice = newB.choiceCode.replace(/^0+/, '');
             const matchIndex = existing.branches.findIndex(b => 
               b.choiceCode === newB.choiceCode || 
               b.choiceCode.replace(/^0+/, '') === cleanNewChoice
             );
+
             if (matchIndex >= 0) {
               const targetBranch = existing.branches[matchIndex];
               targetBranch.choiceCode = newB.choiceCode; // sync exact PDF choice code
@@ -352,8 +390,11 @@ export class PdfParserService {
                 targetBranch.defSeats = newB.defSeats ?? targetBranch.defSeats;
                 targetBranch.seatBreakdown = newB.seatBreakdown || targetBranch.seatBreakdown;
                 targetBranch.activeInSeatMatrix = true;
+                targetBranch.activeInCurrentSeatMatrix = true;
                 targetBranch.seatMatrixYear = academicYear;
                 existing.activeInSeatMatrix = true;
+                existing.activeInCurrentSeatMatrix = true;
+                existing.seatMatrixYear = academicYear;
               } else if (isAI) {
                 if (!targetBranch.cutoffs.AI) targetBranch.cutoffs.AI = {};
                 Object.assign(targetBranch.cutoffs.AI, newB.cutoffs.AI || {});
@@ -403,13 +444,33 @@ export class PdfParserService {
               if (!isSeatMatrix) {
                 newB.historicalCutoffs[academicYear] = JSON.parse(JSON.stringify(newB.cutoffs || {}));
               }
+
+              // Check if predecessor branch with same/similar course name exists to inherit multi-year history
+              const predecessor = existing.branches.find(b => 
+                (b.name && newB.name && (b.name.toLowerCase() === newB.name.toLowerCase() || b.name.toLowerCase().includes(newB.name.toLowerCase()) || newB.name.toLowerCase().includes(b.name.toLowerCase()))) &&
+                b.historicalCutoffs && Object.keys(b.historicalCutoffs).length > 0
+              );
+              if (predecessor && predecessor.historicalCutoffs) {
+                newB.historicalCutoffs = {
+                  ...JSON.parse(JSON.stringify(predecessor.historicalCutoffs)),
+                  ...(newB.historicalCutoffs || {})
+                };
+                if (!newB.cutoffs || Object.keys(newB.cutoffs).length === 0) {
+                  newB.cutoffs = JSON.parse(JSON.stringify(predecessor.cutoffs || {}));
+                }
+              }
+
               newB.activeYear = academicYear;
               newB.activeInSeatMatrix = isSeatMatrix ? true : (newB.activeInSeatMatrix !== false);
+              newB.activeInCurrentSeatMatrix = isSeatMatrix ? true : (newB.activeInCurrentSeatMatrix !== false);
               if (isSeatMatrix) newB.seatMatrixYear = academicYear;
               existing.branches.push(newB);
               branchCount++;
             }
           }
+
+          const hasActiveBranches = existing.branches.some(b => b.activeInSeatMatrix !== false && b.activeInCurrentSeatMatrix !== false);
+
           bulkOps.push({
             updateOne: {
               filter: { _id: existing._id },
@@ -417,7 +478,9 @@ export class PdfParserService {
                 $set: { 
                   branches: existing.branches, 
                   activeYear: existing.activeYear || academicYear,
-                  activeInSeatMatrix: isSeatMatrix ? true : (existing.activeInSeatMatrix !== false)
+                  activeInSeatMatrix: isSeatMatrix ? hasActiveBranches : (existing.activeInSeatMatrix !== false),
+                  activeInCurrentSeatMatrix: isSeatMatrix ? hasActiveBranches : (existing.activeInCurrentSeatMatrix !== false),
+                  seatMatrixYear: isSeatMatrix ? academicYear : (existing.seatMatrixYear || '')
                 } 
               }
             }
@@ -427,6 +490,9 @@ export class PdfParserService {
           // Initialize historicalCutoffs on all branches for new college
           collegeData.activeYear = academicYear;
           collegeData.activeInSeatMatrix = isSeatMatrix ? true : true;
+          collegeData.activeInCurrentSeatMatrix = isSeatMatrix ? true : true;
+          collegeData.seatMatrixYear = isSeatMatrix ? academicYear : '';
+
           for (const b of (collegeData.branches || [])) {
             if (!b.historicalCutoffs) b.historicalCutoffs = {};
             if (!isSeatMatrix) {
@@ -434,6 +500,7 @@ export class PdfParserService {
             }
             b.activeYear = academicYear;
             b.activeInSeatMatrix = isSeatMatrix ? true : true;
+            b.activeInCurrentSeatMatrix = isSeatMatrix ? true : true;
             if (isSeatMatrix) b.seatMatrixYear = academicYear;
           }
           bulkOps.push({
@@ -444,6 +511,36 @@ export class PdfParserService {
           existingMap.set(collegeData.code, collegeData);
           upsertCount++;
           branchCount += collegeData.branches.length;
+        }
+      }
+
+      // If a Seat Matrix is committed, deactivate any existing colleges in MongoDB that were not in this Seat Matrix
+      if (isSeatMatrix) {
+        for (const existing of existingCollegesList) {
+          if (!updatedCollegeIds.has(String(existing._id))) {
+            const cleanCode = (existing.code || '').replace(/^0+/, '');
+            if (!seatMatrixCollegeCodes.has(existing.code) && !seatMatrixCollegeCodes.has(cleanCode)) {
+              // Deactivate college and all its branches
+              const deactivatedBranches = (existing.branches || []).map(b => ({
+                ...b,
+                activeInSeatMatrix: false,
+                activeInCurrentSeatMatrix: false
+              }));
+
+              bulkOps.push({
+                updateOne: {
+                  filter: { _id: existing._id },
+                  update: {
+                    $set: {
+                      activeInSeatMatrix: false,
+                      activeInCurrentSeatMatrix: false,
+                      branches: deactivatedBranches
+                    }
+                  }
+                }
+              });
+            }
+          }
         }
       }
 

@@ -7,8 +7,8 @@ import { UNIVERSITY_DISTRICTS, UNIVERSITIES, BRANCHES } from '../data/constants.
 export function getCanonicalBranchKey(branchName = '', choiceCode = '') {
   const lower = String(branchName || '').toLowerCase().trim();
   const cCode = String(choiceCode || '').trim();
-  const normCode = cCode.replace(/^0+/, '');
-  const courseCode = normCode.length >= 7 ? normCode.slice(4, 7) : (cCode.length >= 7 ? cCode.slice(4, 7) : '');
+  const cleanDigits = cCode.replace(/[^\d]/g, '');
+  const courseCode = cleanDigits.length >= 5 ? cleanDigits.slice(-5, -2) : '';
 
   // 1. Exact 3-digit DTE Course Code (100% Deterministic)
   if (courseCode === '245' || courseCode === '271') return 'computer_engg';

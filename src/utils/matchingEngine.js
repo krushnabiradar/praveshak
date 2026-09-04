@@ -92,6 +92,10 @@ export function calculateEligibility({
   };
 
   list.forEach(college => {
+    if (college.activeInSeatMatrix === false || college.activeInCurrentSeatMatrix === false) {
+      return;
+    }
+
     if (!isUniversityMatch(college.homeUniversity, college.region, college.city)) {
       return;
     }
@@ -110,7 +114,7 @@ export function calculateEligibility({
 
     (college.branches || []).forEach(branch => {
       // Exclude branches that do not participate in the active Seat Matrix
-      if (branch.activeInSeatMatrix === false) return;
+      if (branch.activeInSeatMatrix === false || branch.activeInCurrentSeatMatrix === false) return;
 
       if (branchFilter && branchFilter !== 'all' && branchFilter !== 'ALL') {
         const bName = (branch.name || '').toLowerCase();
@@ -328,6 +332,9 @@ export function calculateEligibility({
           stars: college.stars || 0,
           counselorNote: college.counselorNote || '',
           tags: college.tags || [],
+          activeInSeatMatrix: branch.activeInSeatMatrix !== false && branch.activeInCurrentSeatMatrix !== false,
+          activeInCurrentSeatMatrix: branch.activeInCurrentSeatMatrix !== false && branch.activeInSeatMatrix !== false,
+          seatMatrixYear: branch.seatMatrixYear || college.seatMatrixYear || college.activeYear || '2025-26',
           r1Cutoff,
           r2Cutoff,
           r3Cutoff,

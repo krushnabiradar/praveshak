@@ -144,6 +144,7 @@ const BranchSchema = new mongoose.Schema({
   },
   // Whether this branch participates in the active academic year's official Seat Matrix
   activeInSeatMatrix: { type: Boolean, default: true, index: true },
+  activeInCurrentSeatMatrix: { type: Boolean, default: true, index: true },
   seatMatrixYear: { type: String, default: '' }
 });
 
@@ -168,6 +169,8 @@ const CollegeSchema = new mongoose.Schema({
   minorityType: { type: String, default: 'None' },
   activeYear: { type: String, default: '2025-26', index: true },
   activeInSeatMatrix: { type: Boolean, default: true, index: true },
+  activeInCurrentSeatMatrix: { type: Boolean, default: true, index: true },
+  seatMatrixYear: { type: String, default: '' },
   tags: [{ type: String }],
   branches: [BranchSchema]
 }, {
@@ -182,6 +185,10 @@ CollegeSchema.index({ homeUniversity: 1, district: 1 });
 CollegeSchema.index({ region: 1, isTopPick: 1 });
 CollegeSchema.index({ district: 1, isTopPick: 1 });
 CollegeSchema.index({ "branches.choiceCode": 1 });
+CollegeSchema.index({ "branches.activeInCurrentSeatMatrix": 1 });
+CollegeSchema.index({ "branches.activeInSeatMatrix": 1 });
+CollegeSchema.index({ activeInCurrentSeatMatrix: 1 });
+CollegeSchema.index({ activeInSeatMatrix: 1 });
 CollegeSchema.index({ "branches.cutoffs.OPEN.r1": 1 });
 CollegeSchema.index({ "branches.cutoffs.AI.r1": 1 });
 

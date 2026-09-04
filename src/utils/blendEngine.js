@@ -12,12 +12,37 @@
  * No fabrication — returns null if no data found for the requested key.
  */
 
-// Ordered newest-first. Weights must sum to 1.0 across all entries.
-const YEAR_CONFIG = [
+// Ordered newest-first. Default fallback weights.
+const DEFAULT_YEAR_CONFIG = [
   { year: '2026-27', weight: 0.50 },
   { year: '2025-26', weight: 0.30 },
   { year: '2024-25', weight: 0.20 },
 ];
+
+function getYearConfig(historicalCutoffs) {
+  if (!historicalCutoffs) return DEFAULT_YEAR_CONFIG;
+  const discovered = [];
+  if (typeof historicalCutoffs.keys === 'function') {
+    for (const k of historicalCutoffs.keys()) if (k) discovered.push(k);
+  } else if (typeof historicalCutoffs === 'object') {
+    for (const k of Object.keys(historicalCutoffs)) if (k) discovered.push(k);
+  }
+  
+  // If all discovered are in DEFAULT_YEAR_CONFIG, use standard order and weights
+  const defaultYears = DEFAULT_YEAR_CONFIG.map(d => d.year);
+  const hasExtra = discovered.some(y => !defaultYears.includes(y));
+  if (!hasExtra && discovered.length > 0) {
+    return DEFAULT_YEAR_CONFIG;
+  }
+
+  // Build sorted descending year list
+  const allYears = Array.from(new Set([...discovered, ...defaultYears])).sort().reverse();
+  const baseWeights = [0.50, 0.30, 0.20, 0.10, 0.05];
+  return allYears.map((year, idx) => ({
+    year,
+    weight: baseWeights[idx] !== undefined ? baseWeights[idx] : 0.05
+  }));
+}
 
 /**
  * Computes a weighted blended cutoff from available historical data.
@@ -37,9 +62,10 @@ const YEAR_CONFIG = [
 export function blendCutoff(historicalCutoffs, categoryKey, roundKey = 'r1') {
   if (!historicalCutoffs || !categoryKey) return null;
 
+  const yearConfig = getYearConfig(historicalCutoffs);
   const dataPoints = [];
 
-  for (const { year, weight } of YEAR_CONFIG) {
+  for (const { year, weight } of yearConfig) {
     // Support both Mongoose Map (.get()) and plain JS object ([year])
     const yearData = (typeof historicalCutoffs.get === 'function')
       ? historicalCutoffs.get(year)
@@ -86,8 +112,9 @@ export function blendCutoff(historicalCutoffs, categoryKey, roundKey = 'r1') {
 export function blendRank(historicalCutoffs, categoryKey, roundKey = 'r1_rank') {
   if (!historicalCutoffs || !categoryKey) return null;
 
+  const yearConfig = getYearConfig(historicalCutoffs);
   const dataPoints = [];
-  for (const { year, weight } of YEAR_CONFIG) {
+  for (const { year, weight } of yearConfig) {
     const yearData = (typeof historicalCutoffs.get === 'function')
       ? historicalCutoffs.get(year)
       : historicalCutoffs[year];

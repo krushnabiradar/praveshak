@@ -909,6 +909,11 @@ export default function ChoiceListBuilderTab({
                                       Top Pick
                                     </span>
                                   )}
+                                  {(item.activeInCurrentSeatMatrix === false || item.activeInSeatMatrix === false) && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 shrink-0" title="This branch code is discontinued or closed in the active official Seat Matrix">
+                                      ⚠️ Discontinued Choice
+                                    </span>
+                                  )}
                                 </div>
                                 <span className="text-[10px] text-muted-foreground">{item.city || item.type || 'Private'}</span>
                               </>

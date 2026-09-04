@@ -104,11 +104,13 @@ export default function CollegeExplorerTab({
   const [isComparatorOpen, setIsComparatorOpen] = useState(false);
   const [roiModalCollege, setRoiModalCollege] = useState(null);
 
-  // Extract all exact official branch names directly from MongoDB colleges dataset with counts
+  // Extract all exact official branch names directly from MongoDB colleges dataset with counts (active Seat Matrix only)
   const exactBranchesList = useMemo(() => {
     const map = new Map();
     (collegesData || []).forEach(c => {
+      if (c.activeInSeatMatrix === false || c.activeInCurrentSeatMatrix === false) return;
       (c.branches || []).forEach(b => {
+        if (b.activeInSeatMatrix === false || b.activeInCurrentSeatMatrix === false) return;
         if (b.name) {
           const name = b.name.trim();
           map.set(name, (map.get(name) || 0) + 1);

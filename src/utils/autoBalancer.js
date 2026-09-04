@@ -137,6 +137,10 @@ export function generateAutoBalancedChoiceList({
   const allChoices = [];
 
   list.forEach(college => {
+    if (college.activeInSeatMatrix === false || college.activeInCurrentSeatMatrix === false) {
+      return;
+    }
+
     let qualityScore = 0;
     if (college.isTopPick) qualityScore += 30;
     
@@ -169,7 +173,7 @@ export function generateAutoBalancedChoiceList({
 
     (college.branches || []).forEach(branch => {
       // Strictly exclude branches that do not participate in the active Seat Matrix
-      if (branch.activeInSeatMatrix === false) return;
+      if (branch.activeInSeatMatrix === false || branch.activeInCurrentSeatMatrix === false) return;
 
       const branchKey = getBranchKey(branch.name, branch.choiceCode);
 
@@ -273,6 +277,9 @@ export function generateAutoBalancedChoiceList({
           r2Rank: fallbackObj.r2_rank || null,
           r3Rank: fallbackObj.r3_rank || null,
           percentileDiff: parseFloat(diff.toFixed(2)),
+          activeInSeatMatrix: true,
+          activeInCurrentSeatMatrix: true,
+          seatMatrixYear: branch.seatMatrixYear || college.seatMatrixYear || college.activeYear || '2025-26',
           isTopPick: !!college.isTopPick,
           isPinned: isPinnedInProfile,
           tier: college.tier || '',

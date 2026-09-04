@@ -107,6 +107,7 @@ export const getColleges = async (req, res) => {
 
     if (includeInactive !== 'true') {
       query.activeInSeatMatrix = { $ne: false };
+      query.activeInCurrentSeatMatrix = { $ne: false };
     }
 
     const colleges = await College.find(query).limit(parseInt(limit)).lean();
@@ -115,7 +116,7 @@ export const getColleges = async (req, res) => {
       if (includeInactive === 'true') return col;
       return {
         ...col,
-        branches: (col.branches || []).filter(b => b.activeInSeatMatrix !== false)
+        branches: (col.branches || []).filter(b => b.activeInSeatMatrix !== false && b.activeInCurrentSeatMatrix !== false)
       };
     }).filter(col => col.branches && col.branches.length > 0);
 
@@ -202,11 +203,17 @@ export const getPredictions = async (req, res) => {
       }
     }
 
+    query.activeInSeatMatrix = { $ne: false };
+    query.activeInCurrentSeatMatrix = { $ne: false };
+
     const colleges = await College.find(query);
     const matches = [];
 
     colleges.forEach(college => {
+      if (college.activeInSeatMatrix === false || college.activeInCurrentSeatMatrix === false) return;
       (college.branches || []).forEach(b => {
+        if (b.activeInSeatMatrix === false || b.activeInCurrentSeatMatrix === false) return;
+
         // Filter branch
         if (branch && branch !== 'all') {
           const bName = (b.name || '').toLowerCase();
@@ -394,6 +401,7 @@ export const getCollegeMetadata = async (req, res) => {
     const [uniStats, branchStats, cityStats, typeStats] = await Promise.all([
       // 1. Group by Home University
       College.aggregate([
+        { $match: { activeInSeatMatrix: { $ne: false }, activeInCurrentSeatMatrix: { $ne: false } } },
         {
           $group: {
             _id: "$homeUniversity",
@@ -408,9 +416,11 @@ export const getCollegeMetadata = async (req, res) => {
         { $sort: { count: -1 } }
       ]),
 
-      // 2. Group by Branch Name
+      // 2. Group by Branch Name (active Seat Matrix branches only)
       College.aggregate([
+        { $match: { activeInSeatMatrix: { $ne: false }, activeInCurrentSeatMatrix: { $ne: false } } },
         { $unwind: "$branches" },
+        { $match: { "branches.activeInSeatMatrix": { $ne: false }, "branches.activeInCurrentSeatMatrix": { $ne: false } } },
         {
           $group: {
             _id: "$branches.name",
@@ -423,6 +433,7 @@ export const getCollegeMetadata = async (req, res) => {
 
       // 3. Group by City
       College.aggregate([
+        { $match: { activeInSeatMatrix: { $ne: false }, activeInCurrentSeatMatrix: { $ne: false } } },
         {
           $group: {
             _id: "$city",
@@ -435,6 +446,7 @@ export const getCollegeMetadata = async (req, res) => {
 
       // 4. Group by Institution Type
       College.aggregate([
+        { $match: { activeInSeatMatrix: { $ne: false }, activeInCurrentSeatMatrix: { $ne: false } } },
         {
           $group: {
             _id: "$type",
@@ -445,7 +457,7 @@ export const getCollegeMetadata = async (req, res) => {
       ])
     ]);
 
-    const totalColleges = await College.countDocuments();
+    const totalColleges = await College.countDocuments({ activeInSeatMatrix: { $ne: false }, activeInCurrentSeatMatrix: { $ne: false } });
 
     return res.json({
       success: true,
