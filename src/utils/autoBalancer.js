@@ -223,24 +223,24 @@ export function generateAutoBalancedChoiceList({
         let badgeColor = 'bg-accent/10 text-accent border-accent/30';
         let probability = 35;
 
-        if (diff >= 5.0) {
-          // Cutoff is >= Candidate + 5.0% (e.g. >= 78.80% for a 73.80% candidate)
+        if (diff >= 3.0) {
+          // Cutoff is >= Candidate + 3.0% (e.g. >= 93.0% for a 90.0% candidate - Dream Stretch)
           classification = 'ambitious';
           type = 'Ambitious Dream';
           badgeColor = 'bg-accent/10 text-accent border-accent/30';
-          probability = Math.max(10, Math.min(45, Math.round(35 - ((diff - 5.0) * 2.0))));
+          probability = Math.max(10, Math.min(45, Math.round(35 - ((diff - 3.0) * 2.0))));
         } else if (diff >= 0.0) {
-          // Cutoff is between Candidate and Candidate + 5.0% (e.g. 73.80% to 78.80%)
+          // Cutoff is between Candidate and Candidate + 3.0% (e.g. 90.0% to 93.0% - Target Match)
           classification = 'moderate';
           type = 'Moderate Target';
           badgeColor = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
-          probability = Math.min(85, Math.max(55, Math.round(75 - (diff * 4.0))));
+          probability = Math.min(85, Math.max(55, Math.round(75 - (diff * 6.0))));
         } else {
-          // Cutoff is between Candidate - 10.0% and Candidate (e.g. 63.80% to 73.80%)
+          // Cutoff is below Candidate (e.g. < 90.0% - Guaranteed Safe Backup)
           classification = 'safe';
           type = 'Safe Choice';
           badgeColor = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
-          probability = Math.min(99, Math.max(88, Math.round(90 - (diff * 1.0))));
+          probability = Math.min(99, Math.max(88, Math.round(90 + (Math.abs(diff) * 1.0))));
         }
 
         const withinBucketPriority = (rawCutoff * 1.0) + (college.isTopPick ? 2.5 : 0) + (qualityScore * 0.05);

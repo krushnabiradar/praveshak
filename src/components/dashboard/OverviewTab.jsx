@@ -56,7 +56,7 @@ export default function OverviewTab({
     <div className="space-y-6 animate-fade-in">
       
       {/* Top Banner: Student Welcome & Current Stage */}
-      <div className="bg-gradient-to-r from-primary via-primary/90 to-primary/80 text-white rounded-2xl p-6 sm:p-8 shadow-xl shadow-primary/10 relative overflow-hidden">
+      <div className="bg-linear-to-r from-primary via-primary/90 to-primary/80 text-white rounded-2xl p-6 sm:p-8 shadow-xl shadow-primary/10 relative overflow-hidden">
         <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none translate-x-10 translate-y-10">
           <Compass className="w-80 h-80" />
         </div>

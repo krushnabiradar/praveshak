@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "vite build",
     "start": "node server/src/server.js",
-    "render-build": "npm install && npm run build && npm --prefix server install",
     "postinstall": "npm --prefix server install",
     "test": "vitest run",
     "test:watch": "vitest",

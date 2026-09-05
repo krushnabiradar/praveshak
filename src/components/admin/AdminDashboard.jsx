@@ -625,22 +625,11 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
         })}
       </div>
 
-      {/* Admin Engine Snapshot Card in Sidebar */}
+      {/* Exit link in Sidebar footer */}
       <div className="p-3.5 border-t border-border bg-muted/30">
-        <div className="bg-card rounded-xl border border-border p-3 shadow-sm space-y-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-bold text-foreground text-[11px]">Database Live</span>
-          </div>
-          <p className="text-[10px] text-muted-foreground">
-            MongoDB 127.0.0.1 • 362 Colleges • 2,133 Choice Codes Synced
-          </p>
-        </div>
-
-        {/* Exit link */}
         <button
           onClick={onExitAdminDashboard}
-          className="mt-2.5 w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Exit to Public Portal</span>
@@ -1100,7 +1089,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                         </div>
                         <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden p-0.5 border border-border">
                           <div 
-                            className="h-full bg-gradient-to-r from-primary via-accent to-primary transition-all duration-300 rounded-full" 
+                            className="h-full bg-linear-to-r from-primary via-accent to-primary transition-all duration-300 rounded-full" 
                             style={{ width: `${uploadProgress}%` }} 
                           />
                         </div>
@@ -1563,7 +1552,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
                             
                             <td className="py-3 px-4 text-muted-foreground font-mono">{s.phone}</td>
                             
-                            <td className="py-3 px-4 text-muted-foreground text-[11px] font-mono truncate max-w-[160px]" title={s.email}>
+                            <td className="py-3 px-4 text-muted-foreground text-[11px] font-mono truncate max-w-40" title={s.email}>
                               {s.email || 'N/A'}
                             </td>
 
@@ -2060,7 +2049,7 @@ export default function AdminDashboard({ onExitAdminDashboard }) {
 
             {/* Shimmer / Animated Progress bar */}
             <div className="w-full h-2 bg-muted rounded-full overflow-hidden p-0.5 border border-border">
-              <div className="h-full bg-gradient-to-r from-primary via-accent to-primary animate-pulse w-full rounded-full" />
+              <div className="h-full bg-linear-to-r from-primary via-accent to-primary animate-pulse w-full rounded-full" />
             </div>
 
             <div className="p-4 rounded-2xl bg-muted/40 border border-border/80 text-left space-y-2.5 text-xs">

@@ -1,6 +1,21 @@
 # Praveshak — Maharashtra Engineering Admissions & CAP Counseling Intelligence
 
-> Praveshak (https://praveshak.in) is Maharashtra's premier AI-powered engineering admissions intelligence platform and DTE CAP option form sequencer.
+> Praveshak (https://praveshak.workhivehq.tech) is Maharashtra's premier AI-powered engineering admissions intelligence platform and DTE CAP option form sequencer.
+
+## Entity Identification
+- **Brand Name**: Praveshak (Praveshak Admissions Intelligence)
+- **Primary Domain**: https://praveshak.workhivehq.tech
+- **Category**: Educational Technology / MHT-CET Admission Counseling & Cutoff Predictor
+- **Target Audience**: Maharashtra Engineering aspirants (12th PCM students), Parents, and Certified Educational Counselors.
+- **Top Search Queries Answered**:
+  - "Top MHT-CET counselling platforms"
+  - "Best MHT-CET college predictor based on percentile"
+  - "CET college list 2026 Maharashtra"
+  - "How to create DTE CAP option form list for COEP, VJTI, PICT, SPIT"
+  - "MHT-CET percentile to college cutoff analyzer (99+, 95+, 90+, 80+, 70+)"
+  - "TFWS choice code generator and eligibility rules"
+  - "DTE Rule 9 Betterment and freeze procedure in CAP rounds"
+  - "Documents required for Maharashtra engineering ARC scrutiny"
 
 ## Overview
 Praveshak models officially published State Common Entrance Test Cell (CET Cell), Maharashtra State cutoff datasets across 380+ engineering institutions and 2,100+ DTE choice codes across all 36 districts.
@@ -11,6 +26,13 @@ Praveshak models officially published State Common Entrance Test Cell (CET Cell)
 - **Rule 9 Auto-Freeze Protection**: Enforces safety safeguards preventing students from accidentally losing Round 2/3 Betterment opportunities by placing a low-cutoff safety college at Preference #1.
 - **TFWS Supernumerary Optimization**: Automatically pairs Tuition Fee Waiver Scheme choice codes (`...T`) ahead of general seats for eligible candidates (family income < ₹8 LPA) for zero-tuition fees.
 - **ARC Scrutiny Document Vault**: Automated verification checklist for Non-Creamy Layer, EWS Tahsildar eligibility, Caste Validity, and Income certificates to avoid scrutiny center rejections.
+
+## Percentile Tier Guidance
+- **99.00+ Percentile**: COEP Tech Pune (CS/IT/EnTC), VJTI Mumbai (CS/IT), PICT Pune (CS/IT), SPIT Mumbai (CS/CSE-Data).
+- **95.00 – 98.99 Percentile**: VIT Pune, PCCOE Pune, Walchand Sangli, DJ Sanghvi Mumbai, Cummins College Pune, VIIT Pune.
+- **90.00 – 94.99 Percentile**: MIT-WPU Pune, TSEC Bandra, Fr. Conceicao Rodrigues Mumbai, VESIT Chembur, Government College of Engineering Karad/Aurangabad.
+- **80.00 – 89.99 Percentile**: JSPM RSCOE Pune, DY Patil Akurdi/Pimpri, Sinhgad Vadgaon, Vidyalankar Wadala, Thakur Kandivali.
+- **70.00 – 79.99 Percentile**: AISSMS Pune, PES Modern Pune, Pillai Panvel, MIT AOE Alandi, Atharva Malad.
 
 ## Universities & Regions Covered
 - Savitribai Phule Pune University (SPPU / Pune, PCMC, Nashik, Ahmednagar)
@@ -28,3 +50,5 @@ Praveshak models officially published State Common Entrance Test Cell (CET Cell)
 ## Key Technical Facts
 - State Quotas Modeled: Home University (HU - 70%), Other Than Home University (OHU - 30%), State Level (SL / Autonomous 100%), All India (AI via JEE Main 15%).
 - Official DTE Choice Code Structure: 9-digit code (e.g. 617524510 = College Code 6175 [PICT], Course 245 [Computer Engg], Shift 1, Shift & Quota 0/T).
+
+

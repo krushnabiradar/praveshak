@@ -169,7 +169,7 @@ export default function DocumentVaultTab({ studentProfile, onOpenUpgradeModal })
               {studentProfile?.category || 'OPEN'} Candidature
             </span>
             {isMentorship ? (
-              <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-primary/20 text-foreground text-[11px] font-extrabold border border-amber-500/30 flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-full bg-linear-to-r from-amber-500/20 to-primary/20 text-foreground text-[11px] font-extrabold border border-amber-500/30 flex items-center gap-1">
                 <Crown className="w-3 h-3 text-amber-500" />
                 <span>Counselor Form-Filing Enabled</span>
               </span>
@@ -181,7 +181,7 @@ export default function DocumentVaultTab({ studentProfile, onOpenUpgradeModal })
           </div>
           <p className="text-xs text-muted-foreground mt-1">
             {isMentorship 
-              ? 'Upload your documents below. Your assigned counselor will inspect certificate validity and submit the official CAP option form on your behalf.'
+              ? 'Upload your documents below. Your assigned counselor will inspect certificate validity and sit with you live via screen-share while you fill the official CAP option form.'
               : 'Official Maharashtra DTE scrutiny checklist. Since you are filing the form on your own, upload these certificates directly to fe2026.mahacet.org.in.'}
           </p>
         </div>
@@ -217,7 +217,7 @@ export default function DocumentVaultTab({ studentProfile, onOpenUpgradeModal })
 
       {/* Tier Explanation Banner for Free vs ₹1,499 vs ₹4,499 */}
       {!isMentorship && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-primary/10 via-background to-secondary/30 border border-primary/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+        <div className="p-5 rounded-2xl bg-linear-to-r from-primary/10 via-background to-secondary/30 border border-primary/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
               <Info className="w-5 h-5" />
@@ -240,7 +240,7 @@ export default function DocumentVaultTab({ studentProfile, onOpenUpgradeModal })
                 )}
               </p>
               <p className="text-[11px] text-primary font-semibold mt-1">
-                ⭐ Want our senior counselors to handle complete document scrutiny and file the official DTE form on your behalf?
+                ⭐ Want our senior counselors to handle complete document scrutiny and sit with you live while you fill the official DTE form?
               </p>
             </div>
           </div>

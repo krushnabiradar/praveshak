@@ -161,7 +161,7 @@ export default function CutoffTrendsExplorer() {
 
           {/* Table Container */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs min-w-[560px]">
+            <table className="w-full text-left border-collapse text-xs min-w-140">
               <thead>
                 <tr className="border-b border-border bg-muted/20 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                   <th className="py-3 px-5">Branch / Discipline</th>

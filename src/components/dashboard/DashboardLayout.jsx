@@ -194,7 +194,7 @@ export default function DashboardLayout({
 
       {/* Upgrade CTA Box in Sidebar */}
       {!isPremium ? (
-        <div className="p-3.5 m-3 rounded-2xl bg-gradient-to-br from-amber-500/10 via-primary/10 to-transparent border border-primary/20 space-y-2.5">
+        <div className="p-3.5 m-3 rounded-2xl bg-linear-to-br from-amber-500/10 via-primary/10 to-transparent border border-primary/20 space-y-2.5">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500" />
             <p className="font-extrabold text-foreground text-xs">Unlock Full 300 DTE Preferences</p>
@@ -206,7 +206,7 @@ export default function DashboardLayout({
             <button
               type="button"
               onClick={() => openUpgradeModal('mentorship')}
-              className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-primary text-white font-extrabold text-[11px] shadow-sm hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl bg-linear-to-r from-amber-500 to-primary text-white font-extrabold text-[11px] shadow-sm hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-yellow-200" />
               <span>VIP Mentorship (₹4,999)</span>
@@ -221,13 +221,13 @@ export default function DashboardLayout({
           </div>
         </div>
       ) : studentProfile.planTier !== 'mentorship' ? (
-        <div className="p-3.5 m-3 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-primary/10 to-transparent border border-emerald-500/30 space-y-2">
+        <div className="p-3.5 m-3 rounded-2xl bg-linear-to-br from-emerald-500/10 via-primary/10 to-transparent border border-emerald-500/30 space-y-2">
           <div className="flex items-center gap-2">
             <Crown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <p className="font-extrabold text-foreground text-xs">Upgrade to Full Mentorship</p>
           </div>
           <p className="text-[10px] text-muted-foreground leading-relaxed">
-            Pay only <strong>₹2,500 difference</strong> (₹2,499 credited). Counselors file DTE form on your behalf & track spot rounds.
+            Pay only <strong>₹2,500 difference</strong> (₹2,499 credited). Counselor sits with you live while you fill the DTE form &amp; tracks spot rounds.
           </p>
           <button
             type="button"
@@ -324,7 +324,7 @@ export default function DashboardLayout({
                 <button
                   type="button"
                   onClick={() => openUpgradeModal('mentorship')}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-primary text-white font-extrabold text-xs shadow-md hover:opacity-95 flex items-center gap-1.5 cursor-pointer animate-pulse"
+                  className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-500 to-primary text-white font-extrabold text-xs shadow-md hover:opacity-95 flex items-center gap-1.5 cursor-pointer animate-pulse"
                 >
                   <Crown className="w-3.5 h-3.5 text-yellow-200" />
                   <span className="hidden sm:inline">VIP Mentorship (₹4,999)</span>
@@ -335,7 +335,7 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={() => openUpgradeModal('mentorship')}
-                className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-primary text-white font-extrabold text-xs shadow-md hover:opacity-95 flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-emerald-600 to-primary text-white font-extrabold text-xs shadow-md hover:opacity-95 flex items-center gap-1.5 cursor-pointer"
                 title="Upgrade to Full Mentorship by paying ₹2,500 difference"
               >
                 <Crown className="w-3.5 h-3.5 text-yellow-300" />

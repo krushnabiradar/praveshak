@@ -781,12 +781,12 @@ export default function ChoiceListBuilderTab({
 
         {/* Table Column Headers & Rows Container with Smooth Horizontal Scroll */}
         <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
-          <div className="min-w-[920px] space-y-2">
+          <div className="min-w-230 space-y-2">
             {/* Table Column Headers */}
             {choiceList.length > 0 && (
               <div className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-muted/70 border border-border text-[11px] font-extrabold text-muted-foreground uppercase tracking-wider">
                 <div className="w-16 shrink-0 flex items-center gap-1">Pref #</div>
-                <div className="flex-1 min-w-[200px]">Institute / College Name</div>
+                <div className="flex-1 min-w-50">Institute / College Name</div>
                 <div className="w-44 shrink-0">Branch Discipline</div>
                 <div className="w-28 shrink-0 text-center">Choice Code</div>
                 <div className="w-20 shrink-0 text-right">Cutoff %</div>
@@ -822,7 +822,7 @@ export default function ChoiceListBuilderTab({
                     <React.Fragment key={item.choiceCode || idx}>
                       {/* Inline Paywall / Upgrade CTA displayed right before choice #11 */}
                       {idx === 10 && !isPremium && (
-                        <div className="my-4 p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-primary/10 to-transparent border-2 border-dashed border-primary/40 shadow-lg text-center space-y-3">
+                        <div className="my-4 p-5 rounded-2xl bg-linear-to-r from-amber-500/10 via-primary/10 to-transparent border-2 border-dashed border-primary/40 shadow-lg text-center space-y-3">
                           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs">
                             <Lock className="w-3.5 h-3.5" />
                             <span>{choiceList.length - 10} More Smart DNA Choices Locked</span>
@@ -836,7 +836,7 @@ export default function ChoiceListBuilderTab({
                           <button
                             type="button"
                             onClick={onOpenUpgradeModal}
-                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer inline-flex items-center gap-2"
+                            className="px-6 py-2.5 rounded-xl bg-linear-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer inline-flex items-center gap-2"
                           >
                             <Sparkles className="w-4 h-4 text-yellow-300" />
                             <span>Unlock All {choiceList.length} Preferences (₹2,499)</span>
@@ -856,7 +856,7 @@ export default function ChoiceListBuilderTab({
                             : isDropTarget
                             ? 'border-2 border-primary ring-4 ring-primary/30 bg-primary/15 shadow-xl scale-[1.01]' 
                             : isRisky 
-                            ? 'bg-card border border-destructive/60 bg-destructive/5 ring-1 ring-destructive/30 hover:border-destructive cursor-move touch-none' 
+                            ? 'border border-destructive/60 bg-destructive/5 ring-1 ring-destructive/30 hover:border-destructive cursor-move touch-none' 
                             : 'bg-card border border-border hover:border-primary hover:shadow-md hover:bg-card/95 cursor-move touch-none'
                         }`}
                       >
@@ -885,9 +885,9 @@ export default function ChoiceListBuilderTab({
                           </div>
 
                           {/* Col 2: Institute / College Name */}
-                          <div className="flex-1 min-w-[200px]">
+                          <div className="flex-1 min-w-50">
                             {isLocked ? (
-                              <div className="blur-[4px] select-none pointer-events-none opacity-60">
+                              <div className="blur-xs select-none pointer-events-none opacity-60">
                                 <p className="font-bold text-foreground text-xs leading-tight">
                                   {item.collegeName || 'Government / Autonomous Engineering College'}
                                 </p>
@@ -923,7 +923,7 @@ export default function ChoiceListBuilderTab({
                           {/* Col 3: Branch Discipline */}
                           <div className="w-44 shrink-0 min-w-0">
                             {isLocked ? (
-                              <p className="font-semibold text-primary/60 text-xs blur-[4px] select-none pointer-events-none opacity-60">
+                              <p className="font-semibold text-primary/60 text-xs blur-xs select-none pointer-events-none opacity-60">
                                 {item.branchName || 'Computer Engineering / AI & Data Science'}
                               </p>
                             ) : (

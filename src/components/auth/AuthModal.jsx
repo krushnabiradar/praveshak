@@ -181,7 +181,7 @@ export default function AuthModal({
             ) : (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black uppercase tracking-wide inline-block shadow-xs">
+                  <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black uppercase tracking-wide inline-block shadow-xs">
                     100% Free Consultation
                   </span>
                   <h3 className="text-xl font-extrabold leading-snug">

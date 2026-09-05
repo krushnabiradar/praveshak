@@ -115,7 +115,7 @@ export default function Pricing({ onOpenCounselorModal }) {
                 </span>
                 <h3 className="text-2xl font-extrabold text-foreground">Full-Service Mentorship</h3>
                 <p className="text-xs text-muted-foreground">
-                  Dedicated personal counselor manages document audit, choice list &amp; fills DTE form on your behalf.
+                  Dedicated personal counselor manages document audit, choice list &amp; sits with you live while you fill your DTE option form.
                 </p>
               </div>
 
@@ -139,7 +139,7 @@ export default function Pricing({ onOpenCounselorModal }) {
                 </div>
                 <div className="flex items-start gap-2.5 text-foreground/90 font-semibold">
                   <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                  <span><strong>Counselors Submit Official DTE Form on Your Behalf</strong> (Zero Typo Risk)</span>
+                  <span><strong>Counselor Sits with You Live While You Fill the Option Form</strong> (1-on-1 Screen Share • Zero Typo Risk)</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-foreground/90 font-semibold">
                   <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />

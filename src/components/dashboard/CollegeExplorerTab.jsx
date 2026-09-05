@@ -804,7 +804,7 @@ export default function CollegeExplorerTab({
                           <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-extrabold text-foreground' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-9 flex flex-col justify-center items-end ${yh.isCurrent ? 'font-extrabold text-foreground' : 'text-muted-foreground'}`}>
                                   <div className="flex items-center gap-1.5">
                                     <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold whitespace-nowrap ${
                                       yh.isCurrent 
@@ -836,7 +836,7 @@ export default function CollegeExplorerTab({
                           <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-9 flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                                   <div>{typeof yh.r2 === 'number' ? `${yh.r2}%` : yh.r2}</div>
                                   {yh.r2_rank ? (
                                     <div className="text-[9px] text-muted-foreground font-normal">#{yh.r2_rank.toLocaleString('en-IN')}</div>
@@ -859,7 +859,7 @@ export default function CollegeExplorerTab({
                           <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-9 flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                                   <div>{typeof yh.r3 === 'number' ? `${yh.r3}%` : yh.r3}</div>
                                   {yh.r3_rank ? (
                                     <div className="text-[9px] text-muted-foreground font-normal">#{yh.r3_rank.toLocaleString('en-IN')}</div>
@@ -882,7 +882,7 @@ export default function CollegeExplorerTab({
                           <div className="flex flex-col gap-1.5">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className={`h-[36px] flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
+                                <div key={yh.year} className={`h-9 flex flex-col justify-center items-end ${yh.isCurrent ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
                                   <div>{typeof yh.r4 === 'number' ? `${yh.r4}%` : yh.r4}</div>
                                   {yh.r4_rank ? (
                                     <div className="text-[9px] text-primary/70 font-normal">#{yh.r4_rank.toLocaleString('en-IN')}</div>
@@ -905,7 +905,7 @@ export default function CollegeExplorerTab({
                           <div className="flex flex-col gap-1.5 items-center">
                             {item.yearlyHistory && item.yearlyHistory.length > 0 ? (
                               item.yearlyHistory.map((yh) => (
-                                <div key={yh.year} className="h-[36px] flex items-center justify-center">
+                                <div key={yh.year} className="h-9 flex items-center justify-center">
                                   {yh.drop ? (
                                     <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-[9px] shadow-2xs" title={`AY ${yh.year} Cutoff Drop across CAP rounds`}>
                                       <TrendingDown className="w-2.5 h-2.5" />

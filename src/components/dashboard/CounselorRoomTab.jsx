@@ -114,10 +114,10 @@ export default function CounselorRoomTab({ studentProfile, choiceList, isPremium
 
               <p className="text-xs text-muted-foreground font-medium max-w-xl">
                 {isMentorship
-                  ? 'Your dedicated senior counselor is assigned for end-to-end CAP Round 1–3 handholding, live screen-share video review, official portal form filing, and Spot round vacancy tracking.'
+                  ? 'Your dedicated senior counselor is assigned for end-to-end CAP Round 1–3 handholding, live screen-share video review, sitting with you live while you fill your official portal form, and Spot round vacancy tracking.'
                   : isCounselorAssisted
                   ? 'Your Counselor-Assisted plan is active! You have a direct senior counselor telephone line and certified 300-choice option form pre-submission audit.'
-                  : 'Upgrade to Counselor-Assisted (₹2,499) for direct phone consultations & 300 choice sequencer, or VIP Mentorship (₹4,999) for live video screen-share & on-behalf form filing.'}
+                  : 'Upgrade to Counselor-Assisted (₹2,499) for direct phone consultations & 300 choice sequencer, or VIP Mentorship (₹4,999) for live video screen-share & live form filling assistance.'}
               </p>
 
               {isPremium && hasAssignedCounselor ? (
@@ -314,7 +314,7 @@ export default function CounselorRoomTab({ studentProfile, choiceList, isPremium
                 </span>
               </h4>
               <p className="text-[11px] text-muted-foreground">
-                Your current plan includes 1-on-1 Phone Consultation. Upgrade to VIP Mentorship for live Google Meet screen sharing &amp; on-behalf form filing.
+                Your current plan includes 1-on-1 Phone Consultation. Upgrade to VIP Mentorship for live Google Meet screen sharing &amp; live form filling assistance.
               </p>
             </div>
           </div>
@@ -340,10 +340,10 @@ export default function CounselorRoomTab({ studentProfile, choiceList, isPremium
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-foreground">
-                  Official DTE Option Form On-Behalf Filing Concierge
+                  Official DTE Option Form Live Filing Concierge
                 </h3>
                 <p className="text-[11px] text-muted-foreground">
-                  Live status of counselor entering and locking your verified 300 choices on the official State CET Cell candidate portal.
+                  Senior counselor sits with you live via 1-on-1 screen-share to guide entering and locking your verified 300 choices on the official State CET Cell portal.
                 </p>
               </div>
             </div>

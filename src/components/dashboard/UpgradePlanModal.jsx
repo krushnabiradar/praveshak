@@ -100,7 +100,7 @@ export default function UpgradePlanModal({ isOpen, onClose, studentProfile, onUp
       <div className="bg-card w-full max-w-2xl rounded-3xl border border-border shadow-2xl overflow-hidden animate-scale-in flex flex-col max-h-[92vh]">
         
         {/* Header */}
-        <div className="p-6 border-b border-border bg-gradient-to-r from-primary/10 via-accent/10 to-transparent flex items-center justify-between">
+        <div className="p-6 border-b border-border bg-linear-to-r from-primary/10 via-accent/10 to-transparent flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shadow-glow">
               <Crown className="w-5 h-5 text-accent" />
@@ -180,7 +180,7 @@ export default function UpgradePlanModal({ isOpen, onClose, studentProfile, onUp
                       </div>
                       <div className="flex items-center gap-2 text-foreground font-semibold">
                         <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span>Counselors Submit Official DTE Form on Your Behalf (Zero Typo Risk)</span>
+                        <span>Counselor Sits with You Live While You Fill the Option Form (Zero Typo Risk)</span>
                       </div>
                       <div className="flex items-center gap-2 text-foreground font-semibold">
                         <Check className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -297,7 +297,7 @@ export default function UpgradePlanModal({ isOpen, onClose, studentProfile, onUp
                         <span className="text-[10px] font-bold text-accent bg-accent/10 px-1.5 py-0.2 rounded">50% OFF</span>
                       </div>
                       <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        1-on-1 Video call + dedicated counselor fills DTE form on your behalf + Spot Rounds across CAP 1-3.
+                        1-on-1 Video call + counselor sits with you live while you fill the official DTE option form + Spot Rounds across CAP 1-3.
                       </p>
                     </div>
 
@@ -308,7 +308,7 @@ export default function UpgradePlanModal({ isOpen, onClose, studentProfile, onUp
                       </div>
                       <div className="flex items-center gap-2 text-foreground font-semibold">
                         <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                        <span>Counselors Submit Official DTE Form on Your Behalf</span>
+                        <span>Counselor Sits with You Live While You Fill Your Option Form</span>
                       </div>
                       <div className="flex items-center gap-2 text-foreground font-semibold">
                         <Check className="w-3.5 h-3.5 text-accent shrink-0" />

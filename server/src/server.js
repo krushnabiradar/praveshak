@@ -31,12 +31,12 @@ const PORT = process.env.PORT || 5000;
 // Trust proxy for Easypanel/Traefik reverse proxy (fixes express-rate-limit X-Forwarded-For validation)
 app.set('trust proxy', 1);
 
-// Security & Parsing Middlewares with Dynamic CORS for Render & Localhost
+// Security & Parsing Middlewares with Dynamic CORS
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5000',
   'http://localhost:3000',
-  'https://praveshak.onrender.com',
+  'https://praveshak.workhivehq.tech',
   process.env.CLIENT_URL,
   ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : [])
 ].filter(Boolean);
@@ -46,7 +46,7 @@ app.use(cors({
     if (!origin) return callback(null, true);
     if (
       allowedOrigins.includes(origin) ||
-      origin.endsWith('.onrender.com') ||
+      origin.endsWith('.workhivehq.tech') ||
       origin.endsWith('.vercel.app') ||
       origin.includes('localhost') ||
       origin.includes('praveshak')

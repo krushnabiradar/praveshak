@@ -94,7 +94,7 @@ export default function PredictorTeaser({ onLaunchPredictor }) {
         </div>
 
         {/* Big Action Box */}
-        <div className="bg-gradient-to-r from-primary/10 via-card to-accent/10 rounded-2xl sm:rounded-3xl border border-border p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+        <div className="bg-linear-to-r from-primary/10 via-card to-accent/10 rounded-2xl sm:rounded-3xl border border-border p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
           <div className="space-y-1 text-center sm:text-left">
             <h3 className="text-lg sm:text-xl font-bold text-foreground">
               Ready to see all eligible colleges for your exact score?

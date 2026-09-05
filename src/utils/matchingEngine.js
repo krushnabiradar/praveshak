@@ -210,37 +210,56 @@ export function calculateEligibility({
         const rawActiveCutoff = blended?.blendedCutoff 
           ?? (typeof fallbackObj[targetRound] === 'number' ? fallbackObj[targetRound] : (typeof fallbackObj.r1 === 'number' ? fallbackObj.r1 : '-'));
 
-        const isNumeric = typeof rawActiveCutoff === 'number';
-        const activeCutoff = isNumeric ? rawActiveCutoff : '-';
+        const cutoffVal = typeof rawActiveCutoff === 'number' ? rawActiveCutoff : parseFloat(rawActiveCutoff);
+        const isNumeric = !isNaN(cutoffVal);
+        const activeCutoff = isNumeric ? cutoffVal : '-';
         
         const rawActiveRank = fallbackObj[`${targetRound}_rank`] ?? r1Rank;
         const closingRank = typeof rawActiveRank === 'number' ? rawActiveRank : null;
 
-        const diff = isNumeric ? numPercentile - rawActiveCutoff : 0;
+        // Cutoff diff: positive means cutoff is higher than candidate (Dream/Ambitious or Target)
+        const diff = isNumeric ? (cutoffVal - numPercentile) : 0;
 
         let classification = 'ambitious';
         let probability = 35;
         let badgeColor = 'bg-accent/10 text-accent border-accent/30';
-        let statusText = isNumeric ? 'Ambitious (High Competition)' : 'No Allotment in PDF (-)';
+        let statusText = isNumeric ? 'Ambitious Dream' : 'No Allotment in PDF (-)';
 
+        // Option Form Builder (autoBalancer.js) Mathematical Classification Formulas
         if (isNumeric) {
-          if (diff > 3.0) {
-            classification = 'safe';
-            probability = Math.min(99, Math.round(85 + (diff * 2.0)));
-            badgeColor = 'bg-success/10 text-success border-success/30';
-            statusText = 'Safe Choice (Guaranteed Backup)';
-          } else if (diff >= -3.0) {
-            classification = 'moderate';
-            probability = Math.round(55 + (diff * 10));
-            badgeColor = 'bg-warning/10 text-warning border-warning/30';
-            statusText = 'Target (Realistic Match by R1/R2/R3)';
-          } else {
+          if (diff >= 3.0) {
+            // Cutoff is >= Candidate + 3.0% (e.g. >= 98.0% for a 95.0% candidate - Dream Stretch)
             classification = 'ambitious';
-            probability = Math.max(5, Math.round(20 + (diff * 2)));
+            statusText = 'Ambitious Dream';
             badgeColor = 'bg-accent/10 text-accent border-accent/30';
-            statusText = 'Dream Reach (Aspirational Stretch)';
+            probability = Math.max(10, Math.min(45, Math.round(35 - ((diff - 3.0) * 2.0))));
+          } else if (diff >= -3.0) {
+            // Cutoff is within ±3.0% of Candidate (e.g. 92.0% to 98.0% for a 95.0% candidate - Target Match)
+            classification = 'moderate';
+            statusText = 'Moderate Target';
+            badgeColor = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+            probability = Math.min(85, Math.max(55, Math.round(70 - (diff * 5.0))));
+          } else {
+            // Cutoff is > 3.0% below Candidate (e.g. < 92.0% for a 95.0% candidate - Guaranteed Safe)
+            classification = 'safe';
+            statusText = 'Safe Choice';
+            badgeColor = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+            probability = Math.min(99, Math.max(88, Math.round(90 + (Math.abs(diff) * 1.0))));
           }
         }
+
+        // Institutional Quality Scoring (from Option Form Builder)
+        let qualityScore = 0;
+        if (college.isTopPick) qualityScore += 30;
+        const tierLower = (college.tier || '').toLowerCase();
+        if (tierLower.includes('tier 1') || tierLower.includes('premier') || tierLower.includes('prime')) qualityScore += 25;
+        else if (tierLower.includes('tier 2') || tierLower.includes('established')) qualityScore += 15;
+        else if (tierLower.includes('tier 3')) qualityScore += 8;
+        const starRating = Number(college.stars) || (college.isTopPick ? 5 : 4);
+        qualityScore += starRating * 4;
+        if (college.counselorNote) qualityScore += 10;
+        if (isAutonomous) qualityScore += 10;
+        const withinBucketPriority = isNumeric ? ((cutoffVal * 1.0) + (college.isTopPick ? 2.5 : 0) + (qualityScore * 0.05)) : 0;
 
         let seatCode = isTFWSMode ? 'TFWS' : (['PWD','DEF','AI','DIPLOMA','EWS'].includes(testedKey) ? testedKey : `${isLadies ? 'L' : 'G'}${normCat}${seatType}`);
 
@@ -332,6 +351,8 @@ export function calculateEligibility({
           stars: college.stars || 0,
           counselorNote: college.counselorNote || '',
           tags: college.tags || [],
+          qualityScore,
+          withinBucketPriority,
           activeInSeatMatrix: branch.activeInSeatMatrix !== false && branch.activeInCurrentSeatMatrix !== false,
           activeInCurrentSeatMatrix: branch.activeInCurrentSeatMatrix !== false && branch.activeInSeatMatrix !== false,
           seatMatrixYear: branch.seatMatrixYear || college.seatMatrixYear || college.activeYear || '2025-26',
@@ -353,7 +374,7 @@ export function calculateEligibility({
           r4Rank,
           closingRank,
           diff: parseFloat(diff.toFixed(2)),
-          percentileDiff: parseFloat(diff.toFixed(2)), // Fix D1 field name
+          percentileDiff: parseFloat(diff.toFixed(2)),
           classification,
           probability,
           badgeColor,
@@ -363,16 +384,21 @@ export function calculateEligibility({
     });
   });
 
-  // Sort by closest realistic match
+  // Strict Option Form Sequencing (Ambitious Dream -> Moderate Target -> Safe Backup, descending by cutoff within bucket)
   results.sort((a, b) => {
-    const weight = { safe: 4, moderate: 3, ambitious: 2, low_chance: 1 };
-    if (weight[b.classification] !== weight[a.classification]) {
-      return weight[b.classification] - weight[a.classification];
-    }
-    if (typeof a.percentileDiff === 'number' && typeof b.percentileDiff === 'number') {
-      return Math.abs(a.percentileDiff) - Math.abs(b.percentileDiff);
-    }
-    return 0;
+    const tierOrder = { ambitious: 3, moderate: 2, safe: 1, low_chance: 0 };
+    const orderA = tierOrder[a.classification] ?? 0;
+    const orderB = tierOrder[b.classification] ?? 0;
+    if (orderA !== orderB) return orderB - orderA;
+
+    // Within same bucket, sort by withinBucketPriority or cutoff descending
+    const pA = typeof a.withinBucketPriority === 'number' ? a.withinBucketPriority : 0;
+    const pB = typeof b.withinBucketPriority === 'number' ? b.withinBucketPriority : 0;
+    if (pA !== pB) return pB - pA;
+
+    const cA = typeof a.activeCutoff === 'number' ? a.activeCutoff : -1;
+    const cB = typeof b.activeCutoff === 'number' ? b.activeCutoff : -1;
+    return cB - cA;
   });
 
   return results;
