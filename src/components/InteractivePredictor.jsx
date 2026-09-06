@@ -878,26 +878,6 @@ export default function InteractivePredictor({
               </button>
             </div>
 
-            {/* Secondary Login CTA Button */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  if (onUnlockInPortal) {
-                    onUnlockInPortal({
-                      percentile,
-                      category,
-                      branch: selectedBranches.join(',')
-                    });
-                  }
-                }}
-                className="px-5 py-2 rounded-xl border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <span>🔐</span>
-                <span>Login to Access Full List &amp; Option Form</span>
-              </button>
-            </div>
-
           </div>
         )}
 

@@ -59,29 +59,6 @@ export default function Navbar({
   return (
     <header className="sticky top-0 z-50 w-full shadow-sm">
       
-      {/* 1. Top Announcement Notification Bar */}
-      <div className="bg-primary text-primary-foreground text-xs py-1.5 px-3 sm:px-6 font-medium flex items-center justify-between gap-2 border-b border-primary/20">
-        <div className="flex items-center gap-2 overflow-hidden">
-          <span className="bg-white/20 text-white font-bold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
-            MHT-CET 2026 Live
-          </span>
-          <span className="truncate text-[11px] sm:text-xs">
-            State CET Cell CAP Admissions Open. 362 Verified Colleges & 2,133 Choice Codes Indexed.
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-[11px]">
-          <button
-            type="button"
-            onClick={() => onOpenAuthModal && onOpenAuthModal('student')}
-            className="font-bold text-white bg-white/20 hover:bg-white/30 px-3 py-0.5 rounded-full cursor-pointer flex items-center gap-1.5 text-[11px] shadow-xs transition-all"
-            title="Sign In to Praveshak"
-          >
-            <LogIn className="w-3 h-3" />
-            <span>Sign In to Portal</span>
-          </button>
-        </div>
-      </div>
 
       {/* 2. Main Navigation Bar */}
       <div className={`transition-all duration-200 ${

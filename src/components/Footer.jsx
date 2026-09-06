@@ -104,15 +104,8 @@ export default function Footer({ onOpenCounselorModal, onLaunchAdminDashboard })
           <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-border gap-2 text-xs">
             <p>© 2026 Praveshak Intelligence Technologies. All rights reserved.</p>
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onLaunchAdminDashboard}
-                className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
-              >
-                🔐 Admin Console
-              </button>
               <span className="text-border">•</span>
-              <span>Built for Maharashtra Aspirants</span>
+              <span>Built with ❤️ for Maharashtra Aspirants</span>
             </div>
           </div>
         </div>
