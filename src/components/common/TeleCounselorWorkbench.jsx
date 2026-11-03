@@ -84,7 +84,7 @@ export default function TeleCounselorWorkbench({
     targetDistricts: ['pune'],
     targetBranches: ['computer_engg', 'cse', 'it', 'aids', 'aiml'],
     targetColleges: [],
-    strategyMode: 'balanced', // 'balanced' | 'aggressive' | 'conservative'
+    strategyMode: 'round1_anchor', // 'round1_anchor' | 'branch_first' | 'college_first' | 'aggressive_upgrade'
     sequencingStrategy: 'branch_first', // 'branch_first' | 'college_first'
     enableTfwsPairing: true,
     targetChoiceCount: 30,
@@ -151,7 +151,7 @@ export default function TeleCounselorWorkbench({
         targetDistricts: ['pune'],
         targetBranches: ['computer_engg', 'cse', 'it', 'aids', 'aiml'],
         targetColleges: [],
-        strategyMode: 'balanced',
+        strategyMode: 'round1_anchor',
         sequencingStrategy: 'branch_first',
         enableTfwsPairing: true,
         targetChoiceCount: 30,
@@ -1027,7 +1027,20 @@ Counselor Desk • Praveshak AI Platform`;
             </div>
 
             {/* Sequencing Mode & Choice Depth */}
-            <div className="grid grid-cols-2 gap-3 pt-1 border-t border-border">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 border-t border-border">
+              <div>
+                <label className="block text-[11px] font-bold text-foreground mb-1">Counselor Strategy</label>
+                <select
+                  value={formData.strategyMode}
+                  onChange={(e) => setFormData({ ...formData, strategyMode: e.target.value })}
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-border bg-background text-foreground text-xs font-bold cursor-pointer"
+                >
+                  <option value="round1_anchor">🎯 Round 1 Betterment Anchor</option>
+                  <option value="aggressive_upgrade">🚀 Aggressive Betterment Climb</option>
+                  <option value="conservative_safety">🛡️ Guaranteed Safety Net</option>
+                </select>
+              </div>
+
               <div>
                 <label className="block text-[11px] font-bold text-foreground mb-1">Sequencing Style</label>
                 <select

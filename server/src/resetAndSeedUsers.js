@@ -28,8 +28,8 @@ const resetAndSeed = async () => {
     // User 1: Super Admin ONLY
     const adminUser = new User({
       name: 'Super Admin',
-      email: 'admin@praveshak.com',
-      phone: '+91 99999 00001',
+      email: 'admin@praveshak.in',
+      phone: '+91 87665 44884',
       password: 'Admin@123',
       role: 'admin'
     });
@@ -39,7 +39,7 @@ const resetAndSeed = async () => {
     console.log('[✓] DATABASE RESET WITH SUPER ADMIN ONLY:');
     console.log('------------------------------------------------------');
     console.log('1. ADMIN ACCOUNT:');
-    console.log('   Email:    admin@praveshak.com');
+    console.log('   Email:    admin@praveshak.in');
     console.log('   Password: Admin@123');
     console.log('   Role:     admin');
     console.log('======================================================\n');

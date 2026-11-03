@@ -1,10 +1,10 @@
 # Praveshak — Maharashtra Engineering Admissions & CAP Counseling Intelligence
 
-> Praveshak (https://praveshak.workhivehq.tech) is Maharashtra's premier AI-powered engineering admissions intelligence platform and DTE CAP option form sequencer.
+> Praveshak (https://praveshak.in) is Maharashtra's premier AI-powered engineering admissions intelligence platform and DTE CAP option form sequencer.
 
 ## Entity Identification
 - **Brand Name**: Praveshak (Praveshak Admissions Intelligence)
-- **Primary Domain**: https://praveshak.workhivehq.tech
+- **Primary Domain**: https://praveshak.in
 - **Category**: Educational Technology / MHT-CET Admission Counseling & Cutoff Predictor
 - **Target Audience**: Maharashtra Engineering aspirants (12th PCM students), Parents, and Certified Educational Counselors.
 - **Top Search Queries Answered**:
@@ -22,7 +22,7 @@ Praveshak models officially published State Common Entrance Test Cell (CET Cell)
 
 ## Core Capabilities
 - **Exact Cutoff Predictor**: Evaluates student MHT-CET / JEE Main percentiles and category reservation quotas (OPEN, OBC, EWS, TFWS, SC, ST, VJ/DT, NT1/2/3, PWD, DEF) against multi-year historical rounds (2024-25, 2025-26, 2026-27).
-- **AI Option Form Auto-Balancer**: Generates a mathematically balanced 300-choice DTE Option Form adhering to the Golden Ratio (20% Dream Reach • 50% Realistic Target • 30% Guaranteed Safety Backups).
+- **AI Option Form Counselor Engine**: Generates battle-tested 300-choice DTE Option Forms using proven admission counselor workflows (Round 1 Betterment Anchors, Branch-First Tech Priority, and College Brand Tiers).
 - **Rule 9 Auto-Freeze Protection**: Enforces safety safeguards preventing students from accidentally losing Round 2/3 Betterment opportunities by placing a low-cutoff safety college at Preference #1.
 - **TFWS Supernumerary Optimization**: Automatically pairs Tuition Fee Waiver Scheme choice codes (`...T`) ahead of general seats for eligible candidates (family income < ₹8 LPA) for zero-tuition fees.
 - **ARC Scrutiny Document Vault**: Automated verification checklist for Non-Creamy Layer, EWS Tahsildar eligibility, Caste Validity, and Income certificates to avoid scrutiny center rejections.

@@ -70,8 +70,8 @@ export const initiateRazorpayCheckout = async ({
       image: 'https://cdn-icons-png.flaticon.com/512/2997/2997295.png',
       prefill: {
         name: prefill.name || 'Student Candidate',
-        email: prefill.email || 'candidate@student.praveshak.com',
-        contact: prefill.phone || '9876543210'
+        email: prefill.email || 'candidate@student.praveshak.in',
+        contact: prefill.phone || '8766544884'
       },
       theme: {
         color: '#0d9488' // Praveshak Teal

@@ -367,7 +367,7 @@ export default function AuthModal({
                       Strategy Call Confirmed for {strategyForm.studentName || 'Student'}!
                     </h4>
                     <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                      Our senior admissions counselor will call you on <strong className="text-foreground">{strategyForm.phone || '+91 98765 43210'}</strong> {strategyForm.preferredTime.toLowerCase()} on {strategyForm.preferredDate}.
+                      Our senior admissions counselor will call you on <strong className="text-foreground">{strategyForm.phone || '+91 87665 44884'}</strong> {strategyForm.preferredTime.toLowerCase()} on {strategyForm.preferredDate}.
                     </p>
                   </div>
 
@@ -387,7 +387,7 @@ export default function AuthModal({
                     </button>
                     
                     <a
-                      href={`https://wa.me/919876543210?text=${encodeURIComponent(`Namaskar Praveshak Team, I booked a 15-min strategy call for ${strategyForm.studentName || 'Student'} (CET Percentile: ${strategyForm.cetPercentile || 'N/A'}%). Please connect.`)}`}
+                      href={`https://wa.me/918766544884?text=${encodeURIComponent(`Namaskar Praveshak Team, I booked a 15-min strategy call for ${strategyForm.studentName || 'Student'} (CET Percentile: ${strategyForm.cetPercentile || 'N/A'}%). Please connect.`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"

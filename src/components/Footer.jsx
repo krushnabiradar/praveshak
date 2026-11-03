@@ -82,7 +82,7 @@ export default function Footer({ onOpenCounselorModal, onLaunchAdminDashboard })
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-primary" />
-                <span>+91 91234 56789 (10 AM – 7 PM IST)</span>
+                <span>+91 87665 44884 (10 AM – 7 PM IST)</span>
               </div>
             </div>
             <button

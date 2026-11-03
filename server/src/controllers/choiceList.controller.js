@@ -27,7 +27,7 @@ export const saveChoiceList = async (req, res) => {
       targetDistricts = [],
       strictLocation = true,
       targetBranches = [],
-      strategyMode = 'balanced',
+      strategyMode = 'round1_anchor',
       sequencingStrategy = 'branch_first',
       dnaMetadata = {}
     } = req.body;

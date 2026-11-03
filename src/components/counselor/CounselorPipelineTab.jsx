@@ -953,7 +953,7 @@ export default function CounselorPipelineTab({
                     required
                     value={newLeadForm.phone}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, phone: e.target.value })}
-                    placeholder="9876543210"
+                    placeholder="8766544884"
                     className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-mono"
                   />
                 </div>

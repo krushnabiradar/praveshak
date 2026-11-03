@@ -36,7 +36,8 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5000',
   'http://localhost:3000',
-  'https://praveshak.workhivehq.tech',
+  'https://praveshak.in',
+  'https://www.praveshak.in',
   process.env.CLIENT_URL,
   ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : [])
 ].filter(Boolean);
@@ -46,7 +47,7 @@ app.use(cors({
     if (!origin) return callback(null, true);
     if (
       allowedOrigins.includes(origin) ||
-      origin.endsWith('.workhivehq.tech') ||
+      origin.endsWith('.praveshak.in') ||
       origin.endsWith('.vercel.app') ||
       origin.includes('localhost') ||
       origin.includes('praveshak')

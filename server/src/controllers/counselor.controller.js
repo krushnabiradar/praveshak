@@ -211,7 +211,7 @@ export const updateCallOutcome = async (req, res) => {
         student: user._id,
         counselor: user.assignedCounselor || req.user?._id,
         studentName: user.name,
-        phone: user.phone || '9876543210',
+        phone: user.phone || '8766544884',
         email: user.email,
         planType: user.studentProfile?.planTier === 'mentorship' ? 'full_mentorship' : user.studentProfile?.planTier === 'counselor_assisted' ? 'counselor_assisted' : 'free_strategy_call',
         amountPaid: user.studentProfile?.amountPaid || 0,
@@ -373,7 +373,7 @@ export const addCallLog = async (req, res) => {
         student: user._id,
         counselor: req.user?._id,
         studentName: user.name,
-        phone: user.phone || '9876543210',
+        phone: user.phone || '8766544884',
         email: user.email,
         pipelineStage: 'in_discussion'
       });
@@ -425,7 +425,7 @@ export const updatePipelineStage = async (req, res) => {
         student: user._id,
         counselor: req.user?._id,
         studentName: user.name,
-        phone: user.phone || '9876543210',
+        phone: user.phone || '8766544884',
         email: user.email,
         pipelineStage
       });
@@ -465,7 +465,7 @@ export const updateAssistedFilingStatus = async (req, res) => {
         student: user._id,
         counselor: req.user?._id,
         studentName: user.name,
-        phone: user.phone || '9876543210',
+        phone: user.phone || '8766544884',
         email: user.email,
         pipelineStage: 'assisted_filing'
       });
@@ -632,9 +632,9 @@ export const convertLeadToStudentAccount = async (req, res) => {
     const studentName = booking?.studentName || req.body.studentName || 'Student Candidate';
 
     if (!user) {
-      const cleanEmail = (booking?.email && !booking.email.includes('@student.praveshak.com'))
+      const cleanEmail = (booking?.email && !booking.email.includes('@student.praveshak.in'))
         ? booking.email.trim().toLowerCase()
-        : (studentName.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(100 + Math.random() * 900) + '@student.praveshak.com');
+        : (studentName.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(100 + Math.random() * 900) + '@student.praveshak.in');
 
       user = new User({
         name: studentName,

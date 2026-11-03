@@ -136,7 +136,7 @@ describe('Tele-Counselor Strategy Workbench Engine Integration', () => {
       targetBranches: ['computer_engg', 'it', 'aids'],
       targetUniversities: ['SPPU'],
       targetDistricts: ['pune'],
-      strategyMode: 'balanced',
+      strategyMode: 'round1_anchor',
       targetChoiceCount: 30,
       collegesSource: mockColleges
     });

@@ -49,7 +49,7 @@ export const createStrategyCallBooking = async (req, res) => {
     }
 
     const cleanPhone = phone.trim();
-    const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : (studentName.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(100 + Math.random() * 900) + '@student.praveshak.com');
+    const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : (studentName.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(100 + Math.random() * 900) + '@student.praveshak.in');
     const isDSE = admissionType === 'direct_second_year';
     
     // Check if an existing registered student user has this phone number

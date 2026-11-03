@@ -42,7 +42,7 @@ const ChoiceListSchema = new mongoose.Schema({
   targetUniversities: [{ type: String }],
   targetDistricts: [{ type: String }],
   targetBranches: [{ type: String }],
-  strategyMode: { type: String, default: 'balanced' },
+  strategyMode: { type: String, default: 'round1_anchor' },
   sequencingStrategy: { type: String, default: 'branch_first' },
   dnaMetadata: { type: mongoose.Schema.Types.Mixed },
   choices: [ChoiceItemSchema],

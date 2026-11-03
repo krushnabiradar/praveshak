@@ -41,7 +41,7 @@ export default function FAQ() {
             <span>Got Questions? We Have Answers</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-            Frequently Asked Questions (MHT-CET CAP 2026)
+            Frequently Asked Questions (MHT-CET CAP)
           </h2>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground">
             Clear, jargon-free explanations of Maharashtra engineering counseling rules.

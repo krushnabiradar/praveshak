@@ -260,11 +260,11 @@ export default function StudentReviewView({ student, onBack, onUpdateStudent }) 
             <div className="p-3.5 rounded-xl bg-muted/40 border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-foreground">Phone Consultation</span>
-                <span className="font-mono text-muted-foreground">{student.phone || '9876543210'}</span>
+                <span className="font-mono text-muted-foreground">{student.phone || '8766544884'}</span>
               </div>
               <button
                 type="button"
-                onClick={() => window.open(`tel:${student.phone || '9876543210'}`)}
+                onClick={() => window.open(`tel:${student.phone || '8766544884'}`)}
                 className="w-full py-2.5 rounded-xl bg-primary text-white font-bold hover:bg-primary/90 flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
@@ -287,7 +287,7 @@ export default function StudentReviewView({ student, onBack, onUpdateStudent }) 
                   const text = encodeURIComponent(
                     `Namaste ${student.name}! I have reviewed your DTE Maharashtra Option Form for CAP Round 1. Please join our 1-on-1 strategy video consultation: [Paste Google Meet / Zoom Link here]`
                   );
-                  window.open(`https://wa.me/91${student.phone || '9876543210'}?text=${text}`, '_blank');
+                  window.open(`https://wa.me/91${student.phone || '8766544884'}?text=${text}`, '_blank');
                 }}
                 className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
               >

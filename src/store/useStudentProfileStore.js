@@ -3,8 +3,8 @@ import { persist } from 'zustand/middleware';
 
 export const DEFAULT_STUDENT_STATE = {
   name: 'Candidate Student',
-  email: 'candidate@student.praveshak.com',
-  phone: '9876543210',
+  email: 'candidate@student.praveshak.in',
+  phone: '8766544884',
   isPremium: false,
   planTier: 'free', // 'free' | 'counselor_assisted' | 'mentorship'
   admissionType: 'first_year', // 'first_year' | 'direct_second_year'

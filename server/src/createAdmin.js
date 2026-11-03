@@ -1,4 +1,4 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -13,10 +13,10 @@ dotenv.config();
 const createAdmin = async () => {
   try {
     const mongoUri = process.env.MONGODB_URI || process.argv[2] || 'mongodb://127.0.0.1:27017/praveshak_db';
-    const email = (process.argv[3] || process.env.ADMIN_EMAIL || 'admin@praveshak.com').toLowerCase().trim();
+    const email = (process.argv[3] || process.env.ADMIN_EMAIL || 'admin@praveshak.in').toLowerCase().trim();
     const password = process.argv[4] || process.env.ADMIN_PASSWORD || 'Admin@123';
     const name = process.argv[5] || 'Super Admin';
-    const phone = process.argv[6] || '+91 99999 00001';
+    const phone = process.argv[6] || '+91 87665 44884';
 
     console.log([*] Connecting to MongoDB: ...);
     await mongoose.connect(mongoUri);

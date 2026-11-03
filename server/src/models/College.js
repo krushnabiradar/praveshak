@@ -143,8 +143,8 @@ const BranchSchema = new mongoose.Schema({
     default: () => ({})
   },
   // Whether this branch participates in the active academic year's official Seat Matrix
-  activeInSeatMatrix: { type: Boolean, default: true, index: true },
-  activeInCurrentSeatMatrix: { type: Boolean, default: true, index: true },
+  activeInSeatMatrix: { type: Boolean, default: true },
+  activeInCurrentSeatMatrix: { type: Boolean, default: true },
   seatMatrixYear: { type: String, default: '' }
 });
 
@@ -168,8 +168,8 @@ const CollegeSchema = new mongoose.Schema({
   isMinority: { type: Boolean, default: false },
   minorityType: { type: String, default: 'None' },
   activeYear: { type: String, default: '2025-26', index: true },
-  activeInSeatMatrix: { type: Boolean, default: true, index: true },
-  activeInCurrentSeatMatrix: { type: Boolean, default: true, index: true },
+  activeInSeatMatrix: { type: Boolean, default: true },
+  activeInCurrentSeatMatrix: { type: Boolean, default: true },
   seatMatrixYear: { type: String, default: '' },
   tags: [{ type: String }],
   branches: [BranchSchema]

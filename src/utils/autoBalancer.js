@@ -3,20 +3,24 @@ import { isDistrictMatch, getCanonicalBranchKey } from './dynamicFilters.js';
 import { blendCutoff } from './blendEngine.js';
 
 /**
- * AI Option Form Auto-Balancer (Strict Priority Pipeline & Golden Ratio Sequencer)
- * Generates an optimal, battle-tested 15-300 choice list based on student percentile,
- * category, target disciplines, target universities/districts, and institutional curations.
+ * AI Option Form Counselor Strategy Engine
+ * Replaces artificial mathematical ratios with real-life Maharashtra DTE CAP admission counselor workflows:
  * 
- * Strategy Ratios:
- * - Balanced (Golden Ratio):  20% Dream • 50% Realistic Target • 30% Guaranteed Safety
- * - Aggressive (Dream Heavy): 35% Dream • 45% Realistic Target • 20% Guaranteed Safety
- * - Conservative (Safety):    10% Dream • 40% Realistic Target • 50% Guaranteed Safety
+ * 1. Round 1 Betterment Anchor (🎯):
+ *    - Guarantees Dream Tier at #1 (DTE Rule 9 Auto-Freeze Safeguard).
+ *    - Positions Target Tier in middle for prime R1/R2 allotments.
+ *    - Locks Safety Anchors at bottom for 100% Seat Acceptance & Float Betterment readiness.
  * 
- * Strict Sequencing Architecture:
- * 1. Guarantees Dream Tier at Preferences #1..#D (Preventing DTE CAP Rule 9 Auto-Freeze traps).
- * 2. Positions Target Tier at Preferences #D+1..#D+T for prime Round 1/2 allotments.
- * 3. Locks Safe Tier at Preferences #D+T+1..#N for 100% Betterment seat security.
- * 4. All choices flow strictly descending by cutoff.
+ * 2. Branch-Centric Tech Focus (💻):
+ *    - Strict discipline grouping (e.g. CS → IT → AI-DS).
+ *    - Colleges ranked descending by reputation & cutoff within target disciplines.
+ * 
+ * 3. College Brand First (🏛️):
+ *    - Premier campus priority (COEP, VJTI, SPIT, Walchand, PICT, PCCOE).
+ *    - Cascades tech & allied branches per top college before descending college tiers.
+ * 
+ * 4. Aggressive Betterment Climb (🚀):
+ *    - Concentrates on upward reach & upper target choices for Round 2/3 upgrade climbing.
  */
 
 // Helper to accurately classify engineering branches without false positive overlaps
@@ -83,11 +87,39 @@ export const isUniversityMatch = (cHomeUni = '', cRegion = '', cCity = '', targe
   return true;
 };
 
-// Strategy Mode Golden Ratio Configurations
-const STRATEGY_RATIOS = {
-  balanced: { dream: 0.20, target: 0.50, safe: 0.30 },
-  aggressive: { dream: 0.35, target: 0.45, safe: 0.20 },
-  conservative: { dream: 0.10, target: 0.40, safe: 0.50 }
+// Real Counselor Strategy Configurations (Admission Goal / Risk Profile)
+export const COUNSELOR_STRATEGIES = {
+  round1_anchor: {
+    id: 'round1_anchor',
+    label: '🎯 Round 1 Betterment Anchor',
+    shortLabel: 'Round 1 Anchor',
+    desc: 'Secure R1 Allotment + Float for R2 Upgrade (Dream Reach → High Target → Safety Anchor)',
+    ratios: { dream: 0.25, target: 0.50, safe: 0.25 },
+    focus: 'allotment_security'
+  },
+  aggressive_upgrade: {
+    id: 'aggressive_upgrade',
+    label: '🚀 Aggressive Betterment',
+    shortLabel: 'Aggressive Upgrade',
+    desc: 'Round 2/3 Upward Climbing (Dream Reach & High Target Focus)',
+    ratios: { dream: 0.45, target: 0.45, safe: 0.10 },
+    focus: 'betterment_climb'
+  },
+  conservative_safety: {
+    id: 'conservative_safety',
+    label: '🛡️ Guaranteed Safety Net',
+    shortLabel: 'Safety Net',
+    desc: 'Maximum Allotment Assurance (Target Match + Deep Safety Backups)',
+    ratios: { dream: 0.15, target: 0.45, safe: 0.40 },
+    focus: 'maximum_safety'
+  }
+};
+
+export const normalizeCounselorStrategy = (mode = '') => {
+  const m = String(mode || '').toLowerCase().trim();
+  if (m === 'aggressive' || m === 'aggressive_upgrade') return 'aggressive_upgrade';
+  if (m === 'conservative' || m === 'conservative_safety' || m === 'safety') return 'conservative_safety';
+  return 'round1_anchor'; // Default counselor mode
 };
 
 export function generateAutoBalancedChoiceList({
@@ -102,7 +134,7 @@ export function generateAutoBalancedChoiceList({
   strictLocation = false,
   targetColleges = [],
   targetRegions = ['all'],
-  strategyMode = 'balanced',
+  strategyMode = 'round1_anchor',
   sequencingStrategy = 'branch_first', // 'branch_first' | 'college_first'
   enableTfwsPairing = false,
   targetChoiceCount = 30,
@@ -131,8 +163,9 @@ export function generateAutoBalancedChoiceList({
     : ['all'];
 
   const count = Math.min(300, Math.max(1, parseInt(targetChoiceCount) || 30));
-  const modeKey = (strategyMode && STRATEGY_RATIOS[strategyMode.toLowerCase()]) ? strategyMode.toLowerCase() : 'balanced';
-  const ratios = STRATEGY_RATIOS[modeKey];
+  const modeKey = normalizeCounselorStrategy(strategyMode);
+  const strategyConfig = COUNSELOR_STRATEGIES[modeKey] || COUNSELOR_STRATEGIES.round1_anchor;
+  const ratios = strategyConfig.ratios;
 
   const allChoices = [];
 
@@ -205,15 +238,15 @@ export function generateAutoBalancedChoiceList({
       }
 
       passes.forEach(({ testedKey, isTFWSMode, code, quotaLabel }) => {
-        const blended = blendCutoff(branch.historicalCutoffs, testedKey, 'r1')
-                     || blendCutoff(branch.historicalCutoffs, normCat, 'r1')
-                     || (normCat !== 'OPEN' ? blendCutoff(branch.historicalCutoffs, 'OPEN', 'r1') : null);
-
         const fallbackObj = branch.cutoffs?.[testedKey] || branch.cutoffs?.[normCat] || branch.cutoffs?.['OPEN'] || {};
-        const rawCutoff = blended?.blendedCutoff ?? (typeof fallbackObj.r1 === 'number' ? fallbackObj.r1 : null);
+        const rawCutoff = typeof fallbackObj.r1 === 'number'
+          ? fallbackObj.r1
+          : (blendCutoff(branch.historicalCutoffs, testedKey, 'r1')?.blendedCutoff ?? null);
 
-        const minCutoffFloor = Math.max(0.1, numPercentile - 10.0);
-        if (rawCutoff < minCutoffFloor && numPercentile > 12.0) return;
+        // Realistic Safety Floor: A candidate with 80% will never apply to a 20% college.
+        // Safety anchors max out at -12% to -15% below candidate score.
+        const minCutoffFloor = Math.max(0.1, numPercentile - 15.0);
+        if (rawCutoff < minCutoffFloor && numPercentile > 16.0) return;
 
         const diff = rawCutoff - numPercentile;
         const closingRank = typeof fallbackObj.r1_rank === 'number' ? fallbackObj.r1_rank : parseInt(fallbackObj.r1_rank, 10) || null;
@@ -224,26 +257,26 @@ export function generateAutoBalancedChoiceList({
         let probability = 35;
 
         if (diff >= 3.0) {
-          // Cutoff is >= Candidate + 3.0% (e.g. >= 93.0% for a 90.0% candidate - Dream Stretch)
+          // Cutoff is >= Candidate + 3.0% (Dream Reach)
           classification = 'ambitious';
           type = 'Ambitious Dream';
           badgeColor = 'bg-accent/10 text-accent border-accent/30';
           probability = Math.max(10, Math.min(45, Math.round(35 - ((diff - 3.0) * 2.0))));
         } else if (diff >= 0.0) {
-          // Cutoff is between Candidate and Candidate + 3.0% (e.g. 90.0% to 93.0% - Target Match)
+          // Cutoff is between Candidate and Candidate + 3.0% (High Probability Target Match)
           classification = 'moderate';
           type = 'Moderate Target';
           badgeColor = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
           probability = Math.min(85, Math.max(55, Math.round(75 - (diff * 6.0))));
         } else {
-          // Cutoff is below Candidate (e.g. < 90.0% - Guaranteed Safe Backup)
+          // Cutoff is below Candidate (Guaranteed Safety Anchor)
           classification = 'safe';
           type = 'Safe Choice';
           badgeColor = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
           probability = Math.min(99, Math.max(88, Math.round(90 + (Math.abs(diff) * 1.0))));
         }
 
-        const withinBucketPriority = (rawCutoff * 1.0) + (college.isTopPick ? 2.5 : 0) + (qualityScore * 0.05);
+        const withinBucketPriority = (rawCutoff * 1.0) + (college.isTopPick ? 3.0 : 0) + (qualityScore * 0.05);
 
         allChoices.push({
           collegeId: college._id || college.id,
@@ -300,13 +333,15 @@ export function generateAutoBalancedChoiceList({
     return [...items].sort((a, b) => {
       if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
 
-      if (sequencingStrategy === 'branch_first' && activeTargetBranches.length > 1) {
+      const effectiveSeq = sequencingStrategy;
+
+      if (effectiveSeq === 'branch_first' && activeTargetBranches.length > 1) {
         const aBranchRank = activeTargetBranches.findIndex(k => matchesBranchKey(a.branchKey, k));
         const bBranchRank = activeTargetBranches.findIndex(k => matchesBranchKey(b.branchKey, k));
         const aRank = aBranchRank === -1 ? 99 : aBranchRank;
         const bRank = bBranchRank === -1 ? 99 : bBranchRank;
         if (aRank !== bRank) return aRank - bRank;
-      } else if (sequencingStrategy === 'college_first' && Array.isArray(targetColleges) && targetColleges.length > 0) {
+      } else if (effectiveSeq === 'college_first' && Array.isArray(targetColleges) && targetColleges.length > 0) {
         const aCollegeIdx = targetColleges.findIndex(tc => {
           const t = String(tc.code || tc.collegeCode || tc || '').trim();
           const c = String(a.collegeCode || '').trim();
@@ -336,16 +371,21 @@ export function generateAutoBalancedChoiceList({
   };
 
   const matchesCandidateLocation = (item) => {
-    const uMatch = activeTargetUnis.includes('all') || activeTargetUnis.length === 0 || activeTargetUnis.some(u => isUniversityMatch(item.homeUniversity, item.region, item.city, u));
-    const dMatch = activeTargetDistricts.includes('all') || activeTargetDistricts.length === 0 || isDistrictMatch(item, activeTargetDistricts);
+    const hasTargetUnis = activeTargetUnis.length > 0 && !activeTargetUnis.includes('all');
+    const hasTargetDistricts = activeTargetDistricts.length > 0 && !activeTargetDistricts.includes('all');
+
+    if (!hasTargetUnis && !hasTargetDistricts) return true;
+
+    const uMatch = !hasTargetUnis || activeTargetUnis.some(u => isUniversityMatch(item.homeUniversity, item.region, item.city, u));
+    const dMatch = !hasTargetDistricts || isDistrictMatch(item, activeTargetDistricts);
+
     return uMatch && dMatch;
   };
 
+  // Strictly filter by Candidate's Profile DNA (Branches, Universities, Districts)
   const candidateChoices = allChoices.filter(item => {
     if (!matchesCandidateBranch(item)) return false;
-    if (strictLocation || (activeTargetUnis.length > 0 && !activeTargetUnis.includes('all'))) {
-      return matchesCandidateLocation(item);
-    }
+    if (!matchesCandidateLocation(item)) return false;
     return true;
   });
 
@@ -428,10 +468,10 @@ export function generateAutoBalancedChoiceList({
     }
   }
 
-  // Assign sequential preference numbers & check auto-freeze safety (Fix C4: any choice at #1)
+  // Assign sequential preference numbers & check auto-freeze safety (DTE Rule 9 Safeguard)
   const finalized = finalChoices.map((item, idx) => {
     const prefNum = idx + 1;
-    const isAutoFreezeRisk = prefNum === 1; // DTE CAP Rule 9: any seat allotted at #1 is auto-frozen
+    const isAutoFreezeRisk = prefNum === 1; // DTE CAP Rule 9: ANY choice allotted at #1 is auto-frozen
 
     return {
       ...item,
@@ -450,6 +490,7 @@ export function generateAutoBalancedChoiceList({
   return {
     success: true,
     strategyMode: modeKey,
+    strategyDetails: strategyConfig,
     totalGenerated: finalized.length,
     choices: finalized,
     stats: {

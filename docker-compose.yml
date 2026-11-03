@@ -10,8 +10,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - CLIENT_URL=https://praveshak.workhivehq.tech
-      - ALLOWED_ORIGINS=https://praveshak.workhivehq.tech
+      - CLIENT_URL=https://praveshak.in
+      - ALLOWED_ORIGINS=https://praveshak.in,https://www.praveshak.in
       # Provide your database URI and secrets in .env or Easypanel
       - MONGODB_URI=${MONGODB_URI}
       - JWT_SECRET=${JWT_SECRET}

@@ -60,8 +60,8 @@ export default function UpgradePlanModal({ isOpen, onClose, studentProfile, onUp
         studentId: studentProfile?.id || studentProfile?._id,
         prefill: {
           name: studentProfile?.name || 'Student Candidate',
-          email: studentProfile?.email || 'candidate@student.praveshak.com',
-          phone: studentProfile?.phone || '9876543210'
+          email: studentProfile?.email || 'candidate@student.praveshak.in',
+          phone: studentProfile?.phone || '8766544884'
         },
         onSuccess: (verifyData) => {
           setIsProcessing(false);

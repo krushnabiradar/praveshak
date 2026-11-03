@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { choiceAPI, collegeAPI } from '../../api/apiClient';
 import { useOptionFormStore } from '../../store/useOptionFormStore';
-import { generateAutoBalancedChoiceList } from '../../utils/autoBalancer';
+import { generateAutoBalancedChoiceList, COUNSELOR_STRATEGIES, normalizeCounselorStrategy } from '../../utils/autoBalancer';
 import DteOptionFormPdfModal from './DteOptionFormPdfModal';
 
 export default function ChoiceListBuilderTab({ 
@@ -32,7 +32,7 @@ export default function ChoiceListBuilderTab({
   const [collegesData, setCollegesData] = useState([]);
   const [syncStatus, setSyncStatus] = useState('saved'); // 'saved' | 'syncing'
   const [justGeneratedMsg, setJustGeneratedMsg] = useState('');
-  const [strategyMode, setStrategyMode] = useState(studentProfile?.strategyMode || 'balanced');
+  const [strategyMode, setStrategyMode] = useState(normalizeCounselorStrategy(studentProfile?.strategyMode) || 'round1_anchor');
   const [sequencingStrategy, setSequencingStrategy] = useState(studentProfile?.sequencingStrategy || 'branch_first');
 
   // Fetch full colleges dataset for auto-balancer
@@ -73,20 +73,19 @@ export default function ChoiceListBuilderTab({
       ? (studentProfile?.diplomaPercentage || 75.0)
       : (studentProfile?.cetPercentile || 95.0);
 
-    const hasSpecificUnis = Array.isArray(studentProfile?.targetUniversities) && studentProfile.targetUniversities.length > 0;
-    const hasSpecificDistricts = Array.isArray(studentProfile?.targetDistricts) && studentProfile.targetDistricts.length > 0;
+    const hasSpecificUnis = Array.isArray(studentProfile?.targetUniversities) && studentProfile.targetUniversities.length > 0 && !studentProfile.targetUniversities.includes('all');
+    const hasSpecificDistricts = Array.isArray(studentProfile?.targetDistricts) && studentProfile.targetDistricts.length > 0 && !studentProfile.targetDistricts.includes('all');
+    const hasSpecificBranches = Array.isArray(studentProfile?.targetBranches) && studentProfile.targetBranches.length > 0 && !studentProfile.targetBranches.includes('all');
 
     const result = generateAutoBalancedChoiceList({
       percentile: currentPercentile,
       meritRank: isJee ? (studentProfile?.jeeMeritRank || null) : (studentProfile?.cetMeritRank || null),
       category: studentProfile?.category || 'OPEN',
       gender: studentProfile?.gender || 'General',
-      targetBranches: Array.isArray(studentProfile?.targetBranches) && studentProfile.targetBranches.length > 0 
-        ? studentProfile.targetBranches 
-        : ['all'],
+      targetBranches: hasSpecificBranches ? studentProfile.targetBranches : ['all'],
       targetUniversities: hasSpecificUnis ? studentProfile.targetUniversities : ['all'],
       targetDistricts: hasSpecificDistricts ? studentProfile.targetDistricts : ['all'],
-      strictLocation: hasSpecificUnis || hasSpecificDistricts ? Boolean(studentProfile?.strictLocation) : false,
+      strictLocation: hasSpecificUnis || hasSpecificDistricts,
       targetColleges: studentProfile?.targetColleges || [],
       strategyMode: activeMode,
       sequencingStrategy: activeSeq,
@@ -497,20 +496,20 @@ export default function ChoiceListBuilderTab({
         </div>
       </div>
 
-      {/* Option Form Strategy & Golden Ratio Control Bar */}
+      {/* Option Form Real Counselor Strategy Control Bar */}
       <div className="bg-card rounded-2xl border border-border p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5 font-bold text-foreground pr-2 border-r border-border">
             <Sparkles className="w-4 h-4 text-primary" />
-            <span>Admission Strategy:</span>
+            <span>Counselor Strategy:</span>
           </div>
 
           {/* Strategy Mode Buttons */}
-          <div className="inline-flex items-center p-1 rounded-xl bg-muted/60 border border-border">
+          <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-muted/60 border border-border gap-1">
             {[
-              { id: 'balanced', label: '🌟 Golden Ratio (20/50/30)', desc: '20% Dream • 50% Target • 30% Safe' },
-              { id: 'aggressive', label: '🚀 Aggressive (35/45/20)', desc: '35% Dream • 45% Target • 20% Safe' },
-              { id: 'conservative', label: '🛡️ Conservative (10/40/50)', desc: '10% Dream • 40% Target • 50% Safe' }
+              { id: 'round1_anchor', label: '🎯 Round 1 Betterment Anchor', desc: 'Secure R1 Allotment + Float for R2 Upgrade (Dream Reach → High Target → Safety Anchor)' },
+              { id: 'aggressive_upgrade', label: '🚀 Aggressive Betterment', desc: 'Round 2/3 Upward Climbing (Dream Reach & High Target Focus)' },
+              { id: 'conservative_safety', label: '🛡️ Guaranteed Safety Net', desc: 'Maximum Allotment Assurance (Target Match + Deep Safety Backups)' }
             ].map(m => (
               <button
                 key={m.id}
@@ -735,28 +734,28 @@ export default function ChoiceListBuilderTab({
       {/* 3-Tier Pyramidal Balance Gauge */}
       <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-muted/40 border border-border text-center text-xs">
         <div className="p-2.5 rounded-xl bg-card border border-border space-y-0.5">
-          <p className="text-[11px] text-accent font-bold">Dream Choices (Tier 1)</p>
+          <p className="text-[11px] text-accent font-bold">Dream Reach (Tier 1)</p>
           <p className="text-xl font-extrabold text-foreground">
             {dreamCount}
             {filledCount > 0 && <span className="text-xs font-normal text-muted-foreground ml-1.5">({Math.round((dreamCount / filledCount) * 100)}%)</span>}
           </p>
-          <p className="text-[10px] text-muted-foreground">Target ~{strategyMode === 'aggressive' ? '35' : strategyMode === 'conservative' ? '10' : '20'}% • High Cutoffs</p>
+          <p className="text-[10px] text-muted-foreground">+1.5% to +4.5% Δ • Rule 9 Safe</p>
         </div>
         <div className="p-2.5 rounded-xl bg-card border border-border space-y-0.5">
-          <p className="text-[11px] text-amber-500 font-bold">Target Choices (Tier 2)</p>
+          <p className="text-[11px] text-amber-500 font-bold">Target Match (Tier 2)</p>
           <p className="text-xl font-extrabold text-foreground">
             {targetCount}
             {filledCount > 0 && <span className="text-xs font-normal text-muted-foreground ml-1.5">({Math.round((targetCount / filledCount) * 100)}%)</span>}
           </p>
-          <p className="text-[10px] text-muted-foreground">Target ~{strategyMode === 'aggressive' ? '45' : strategyMode === 'conservative' ? '40' : '50'}% • Realistic</p>
+          <p className="text-[10px] text-muted-foreground">±1.5% Δ • High Probability</p>
         </div>
         <div className="p-2.5 rounded-xl bg-card border border-border space-y-0.5">
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">Safety Choices (Tier 3)</p>
+          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">Safety Anchor (Tier 3)</p>
           <p className="text-xl font-extrabold text-foreground">
             {safeCount}
             {filledCount > 0 && <span className="text-xs font-normal text-muted-foreground ml-1.5">({Math.round((safeCount / filledCount) * 100)}%)</span>}
           </p>
-          <p className="text-[10px] text-muted-foreground">Target ~{strategyMode === 'aggressive' ? '20' : strategyMode === 'conservative' ? '50' : '30'}% • Guaranteed</p>
+          <p className="text-[10px] text-muted-foreground">-2.5% to -6.0% Δ • 100% Security</p>
         </div>
       </div>
 

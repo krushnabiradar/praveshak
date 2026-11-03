@@ -35,7 +35,7 @@ export default function CounselorRoomTab({ studentProfile, choiceList, isPremium
   const hasAssignedCounselor = Boolean(assignedCounselor && assignedCounselor.name);
 
   // Real counselor contact from database if assigned, otherwise support helpline
-  const supportPhone = '8888888888';
+  const supportPhone = '8766544884';
   const counselorPhone = hasAssignedCounselor ? assignedCounselor.phone : supportPhone;
   const counselorName = hasAssignedCounselor ? assignedCounselor.name : 'Admissions Specialist';
 

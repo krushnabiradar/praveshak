@@ -2,7 +2,7 @@ import { College } from '../models/College.js';
 
 export const getColleges = async (req, res) => {
   try {
-    const { region, university, district, city, search, limit = 1000, includeInactive } = req.query;
+    const { region, university, district, city, search, limit = 1000, includeInactive, includeFullHistory } = req.query;
 
     let query = {};
     if (university && university !== 'all') {
@@ -110,7 +110,8 @@ export const getColleges = async (req, res) => {
       query.activeInCurrentSeatMatrix = { $ne: false };
     }
 
-    const colleges = await College.find(query).limit(parseInt(limit)).lean();
+    const projection = includeFullHistory === 'true' ? {} : { 'branches.seatBreakdown': 0, 'branches.historicalCutoffs': 0 };
+    const colleges = await College.find(query, projection).limit(parseInt(limit)).lean();
 
     const activeColleges = colleges.map(col => {
       if (includeInactive === 'true') return col;
