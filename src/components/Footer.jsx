@@ -78,7 +78,9 @@ export default function Footer({ onOpenCounselorModal, onLaunchAdminDashboard })
             <div className="space-y-1.5 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-primary" />
-                <span>admissions@praveshak.in</span>
+                <a href="mailto:contact@praveshak.in" className="hover:text-primary transition-colors">
+                  contact@praveshak.in
+                </a>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-primary" />

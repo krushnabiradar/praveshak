@@ -5,6 +5,7 @@
 ## Entity Identification
 - **Brand Name**: Praveshak (Praveshak Admissions Intelligence)
 - **Primary Domain**: https://praveshak.in
+- **Official Contact Email**: contact@praveshak.in
 - **Category**: Educational Technology / MHT-CET Admission Counseling & Cutoff Predictor
 - **Target Audience**: Maharashtra Engineering aspirants (12th PCM students), Parents, and Certified Educational Counselors.
 - **Top Search Queries Answered**:
